@@ -1112,3 +1112,25 @@ feature.
 - Pin-drop mode: clicking exactly on an existing pin marker while in pin-drop
   mode does nothing (the marker's own click handler absorbs the click before
   it reaches the map canvas) rather than dropping a new pin at that spot.
+
+## Review pass (2026-12-30)
+
+Findings and what's still open: `docs/review-2026-12-30.md`.
+
+- **Run `node tests/smoke.mjs` before pushing** (setup in its header; CI runs
+  it too). It boots `?demo` at desktop and phone size and fails on script
+  errors, clipped controls and open-by-accident drawers. Add a check there
+  when you fix something that could quietly come back.
+- **Going public hides 500 m at each end by default**, from every route: the
+  bulk actions, relic snapshots and the single Private/Public switch
+  (`setVisibility`). An explicit 0 set afterwards is respected.
+- **Off-canvas drawers are `visibility: hidden` when closed**, and only cast a
+  shadow when `.open`. Off-screen alone let the shadow bleed over the right
+  edge of every page and left the buttons in the tab order.
+- **Activities on a phone is a list, not a table**: the header row is hidden,
+  date/type/time sit under the name (`.av-meta`), and `#av-sort` replaces
+  tapping column headers.
+- **supabase-js is pinned with an integrity hash.** To upgrade, change the
+  version and the hash together.
+- Type colours on cards are a dot on a neutral pill (`--dot`), not a filled
+  pill: white text failed contrast on the pale ones.

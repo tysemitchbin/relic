@@ -15,6 +15,18 @@ function describe(r) {
   return bits.length ? bits.join(' · ') + ' — a relic on Relic' : 'A relic on Relic';
 }
 
+// `_headers` doesn't apply to responses that come from a Function, so the page
+// gets the same set here. Keep the two in step.
+function secure(res) {
+  const out = new Response(res.body, res);
+  out.headers.set('X-Content-Type-Options', 'nosniff');
+  out.headers.set('X-Frame-Options', 'DENY');
+  // Must keep sending the origin: the Mapbox token can be restricted by URL.
+  out.headers.set('Referrer-Policy', 'strict-origin-when-cross-origin');
+  out.headers.set('Permissions-Policy', 'camera=(), microphone=(), payment=()');
+  return out;
+}
+
 export async function onRequestGet(ctx) {
   const url = new URL(ctx.request.url);
   const res = await ctx.next();
@@ -41,5 +53,5 @@ export async function onRequestGet(ctx) {
       .on('meta[property="og:type"]', set('article'))
       .on('head', { element(e) { e.append(`<meta property="og:url" content="${esc(url.href)}">`, { html: true }); } });
   }
-  return rw.transform(res);
+  return secure(rw.transform(res));
 }

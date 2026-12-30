@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <meta name="theme-color" content="#F4F0E8">
 <meta name="robots" content="noindex">
 <meta name="mobile-web-app-capable" content="yes">
@@ -27,7 +27,8 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,500;9..144,600;9..144,700&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
 <script src="https://api.mapbox.com/mapbox-gl-js/v3.3.0/mapbox-gl.js"></script>
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<!-- Pinned + integrity-checked: this script holds the session, so it must not change under us. -->
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.121.0/dist/umd/supabase.js" integrity="sha384-8iyj9fdzaHyaEbnrpV+/XO7DfQDpyCLUCXjvf8ZUSCdo2V6Tl2aFEkgp+PKsaN+p" crossorigin="anonymous"></script>
 <script src="activity-types.js"></script>
 <style>
     /* Map touch handling */
@@ -632,7 +633,7 @@ body { -webkit-font-smoothing: antialiased; -moz-osx-font-smoothing: grayscale; 
   margin-bottom: 18px; overflow: hidden; transition: box-shadow .2s;
 }
 .feed-card:hover { box-shadow: var(--sh-2); }
-.fc-header { padding: 16px 18px 0; display: flex; align-items: center; gap: 12px; }
+.fc-header { padding: 16px 18px 14px; display: flex; align-items: center; gap: 12px; }
 .fc-avatar { width: 44px; height: 44px; border-radius: 50%; background: var(--paper3); overflow: hidden; flex-shrink: 0; cursor: pointer;
   display: flex; align-items: center; justify-content: center; font-weight: 600; color: var(--text-2); font-size: 17px; }
 .fc-avatar img { width: 100%; height: 100%; object-fit: cover; }
@@ -644,7 +645,7 @@ body { -webkit-font-smoothing: antialiased; -moz-osx-font-smoothing: grayscale; 
 .fc-type-badge::before { content: ''; width: 8px; height: 8px; border-radius: 50%; background: var(--dot, var(--accent)); }
 .fc-vis { display: inline-flex; align-items: center; color: var(--text-3); }
 .fc-vis .ic { width: 13px; height: 13px; }
-.fc-name { font: 600 21px/1.25 var(--font-display); letter-spacing: -0.01em; color: var(--ink); padding: 12px 18px 0; cursor: pointer; }
+.fc-name { font: 600 21px/1.25 var(--font-display); letter-spacing: -0.01em; color: var(--ink); padding: 14px 18px 0; cursor: pointer; }
 .fc-note { padding: 6px 18px 0; font-size: 15px; line-height: 1.55; color: var(--text); white-space: pre-wrap; overflow-wrap: anywhere; }
 .fc-mood { display: inline-flex; align-items: center; gap: 6px; margin: 10px 18px 0; padding: 4px 10px; border-radius: var(--r-pill); background: var(--paper2); font-size: 13px; font-weight: 500; color: var(--text-2); }
 .fc-stats { display: flex; gap: 28px; padding: 14px 18px; flex-wrap: wrap; }
@@ -694,7 +695,10 @@ body { -webkit-font-smoothing: antialiased; -moz-osx-font-smoothing: grayscale; 
 .feed-suggest-head span { font-size: 13px; color: var(--text-2); }
 .sm-map-preview { position: relative; aspect-ratio: 16 / 9; border-radius: var(--r-md); overflow: hidden; background: var(--paper2); border: 1px solid var(--border); }
 .sm-map-empty { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; padding: 16px; text-align: center; font-size: 13px; color: var(--text-3); }
-.profile-stats-row.six { grid-template-columns: repeat(3, 1fr); }
+.profile-stats-row.six { grid-template-columns: repeat(6, 1fr); }
+.profile-stats-row.six .profile-stat { padding: 14px; }
+.profile-stats-row.six .profile-stat-val { font-size: 20px; }
+@media (max-width: 900px) { .profile-stats-row.six { grid-template-columns: repeat(3, 1fr); } }
 .places-sort { margin: 4px 0 16px; }
 .place-country { background: var(--surface); border: 1px solid var(--border); border-radius: var(--r-md); margin-bottom: 10px; box-shadow: var(--sh-1); }
 .place-country > summary { list-style: none; display: flex; align-items: center; gap: 12px; padding: 14px 16px; cursor: pointer; }
@@ -715,7 +719,7 @@ body { -webkit-font-smoothing: antialiased; -moz-osx-font-smoothing: grayscale; 
 .detail-firsts { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 6px; }
 .detail-firsts[hidden] { display: none; }
 .first-badge { display: inline-flex; align-items: center; gap: 6px; padding: 4px 10px; border-radius: var(--r-pill); background: var(--accent-soft); color: var(--ink); font: 600 12px var(--font-ui); }
-@media (max-width: 768px) { .profile-stats-row.six { grid-template-columns: 1fr 1fr; } }
+
 .rs-state { display: flex; gap: 8px; align-items: center; font-size: 13px; color: var(--text-2); margin: 4px 0 12px; }
 .rs-state .ic { width: 15px; height: 15px; flex: none; }
 .cmt-del:hover { color: var(--danger); }
@@ -734,7 +738,8 @@ body { -webkit-font-smoothing: antialiased; -moz-osx-font-smoothing: grayscale; 
 .feed-card.story-card-feed { border-top: 4px solid var(--accent); }
 .fc-story-badge { display: inline-flex; align-items: center; gap: 5px; font-size: 12px; font-weight: 700; padding: 3px 10px; border-radius: var(--r-pill); color: var(--accent-strong); background: var(--accent-soft); flex-shrink: 0; }
 .fc-story-types { display: flex; gap: 6px; padding: 10px 18px 0; flex-wrap: wrap; }
-.fc-story-type-pill { font-size: 12px; font-weight: 600; padding: 3px 10px; border-radius: var(--r-pill); color: #fff; }
+.fc-story-type-pill { display: inline-flex; align-items: center; gap: 6px; font-size: 12px; font-weight: 600; padding: 4px 10px; border-radius: var(--r-pill); background: var(--paper2); color: var(--text-2); }
+.fc-story-type-pill::before { content: ''; width: 8px; height: 8px; border-radius: 50%; background: var(--dot, var(--accent)); }
 .fc-moment-count { font-size: 13px; color: var(--text-3); padding: 0 18px 8px; }
 
 /* Getting-started checklist + "On this day" (top of the feed) */
@@ -796,7 +801,7 @@ body { -webkit-font-smoothing: antialiased; -moz-osx-font-smoothing: grayscale; 
 .profile-cover-wrap .cover-hint .ic { width: 15px; height: 15px; }
 .profile-cover-wrap:hover .cover-hint { background: rgba(26,35,24,.75); }
 .profile-cover-wrap:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
-.profile-hero { display: flex; gap: 22px; align-items: flex-end; margin: -56px 0 0; padding: 0 24px 22px; position: relative; z-index: 1; border-bottom: none; }
+.profile-hero { display: flex; gap: 22px; align-items: flex-start; margin: -56px 0 0; padding: 0 24px 22px; position: relative; z-index: 1; border-bottom: none; }
 .profile-photo-wrap { cursor: pointer; flex-shrink: 0; position: relative; }
 .profile-photo {
   width: 124px; height: 124px; border-radius: 50%; background: var(--paper3); border: 5px solid var(--bg);
@@ -809,7 +814,7 @@ body { -webkit-font-smoothing: antialiased; -moz-osx-font-smoothing: grayscale; 
   background: var(--ink); color: #fff; border: 3px solid var(--bg); font-size: 0; display: flex; align-items: center; justify-content: center;
 }
 .profile-photo-hint::before { content: '+'; font-size: 18px; font-weight: 600; }
-.profile-info { flex: 1; min-width: 0; padding-bottom: 4px; }
+.profile-info { flex: 1; min-width: 0; padding: 66px 0 4px; } /* clears the cover, however long the bio is */
 .profile-name-input {
   font: 600 32px/1.15 var(--font-display); letter-spacing: -0.02em; color: var(--ink);
   background: transparent; border: none; border-bottom: 2px solid transparent; outline: none; width: 100%; margin-bottom: 4px;
@@ -1017,18 +1022,21 @@ body { -webkit-font-smoothing: antialiased; -moz-osx-font-smoothing: grayscale; 
 #notif-backdrop.open { opacity: 1; pointer-events: auto; }
 #notif-drawer {
   position: fixed; top: 0; right: 0; bottom: 0; width: 400px; max-width: 100vw; z-index: 850;
-  background: var(--surface); box-shadow: var(--sh-3); transform: translateX(100%); transition: transform .28s var(--ease);
+  /* Hidden (not just off-screen) when closed: its shadow used to bleed over
+     the right edge of every page and its buttons stayed in the tab order. */
+  background: var(--surface); visibility: hidden; transform: translateX(100%); transition: transform .28s var(--ease), visibility 0s .28s;
   display: flex; flex-direction: column;
 }
-#notif-drawer.open { transform: none; }
+#notif-drawer.open { transform: none; visibility: visible; box-shadow: var(--sh-3); transition: transform .28s var(--ease), visibility 0s; }
 .nd-head { display: flex; align-items: center; justify-content: space-between; padding: calc(18px + var(--safe-t)) 14px 14px 22px; border-bottom: 1px solid var(--border); }
 .nd-head h2 { font: 600 22px var(--font-display); color: var(--ink); }
 .nd-body { flex: 1; overflow-y: auto; overscroll-behavior: contain; padding: 8px 8px calc(20px + var(--safe-b)); }
 .nd-group { font: 600 12px var(--font-ui); color: var(--text-3); text-transform: uppercase; letter-spacing: .06em; padding: 14px 14px 6px; }
 .notif { display: flex; gap: 12px; align-items: flex-start; padding: 12px 14px; border-radius: var(--r-md); cursor: pointer; position: relative; }
 .notif:hover { background: var(--paper2); }
-.notif.unread { background: var(--accent-soft); }
-.notif.unread:hover { background: #F1D8CB; }
+.notif.unread { padding-right: 28px; }
+.notif.unread::after { content: ''; position: absolute; right: 12px; top: 20px; width: 8px; height: 8px; border-radius: 50%; background: var(--accent); }
+.notif.unread .notif-text { color: var(--ink); }
 .notif .av { margin-top: 2px; }
 .notif-badge { position: absolute; left: 44px; top: 38px; width: 20px; height: 20px; border-radius: 50%; display: flex; align-items: center; justify-content: center; color: #fff; border: 2px solid var(--surface); }
 .notif-badge .ic { width: 11px; height: 11px; stroke-width: 2.6; }
@@ -1134,7 +1142,7 @@ textarea.modal-input { font: 400 15px/1.5 var(--font-ui) !important; }
 .choice-ic { width: 44px; height: 44px; border-radius: 13px; background: var(--paper2); color: var(--accent); display: flex; align-items: center; justify-content: center; flex-shrink: 0; font-size: 20px; }
 .choice-ic .ic { width: 22px; height: 22px; }
 .choice b { display: block; font: 600 15px var(--font-ui); color: var(--ink); }
-.choice span { display: block; font-size: 13px; color: var(--text-3); margin-top: 2px; }
+.choice span:not(.choice-ic) { display: block; font: 400 13px/1.4 var(--font-ui); color: var(--text-3); margin-top: 2px; }
 .choice .chev { margin-left: auto; color: var(--text-3); }
 
 /* Bulk editor (Settings → Sharing → Manage activities) */
@@ -1503,6 +1511,8 @@ textarea.modal-input { font: 400 15px/1.5 var(--font-ui) !important; }
   .profile-wrap { padding: 12px 12px calc(28px + var(--safe-b)); }
   .profile-cover { height: 130px; border-radius: var(--r-lg); }
   .profile-hero { flex-direction: column; align-items: center; gap: 10px; text-align: center; margin-top: -54px; padding: 0 8px 18px; }
+  .profile-info { padding-top: 0; width: 100%; }
+  .profile-cover-wrap .cover-hint { top: 12px; right: 12px; bottom: auto; }
   .profile-photo { width: 104px; height: 104px; }
   .profile-name-input { font-size: 26px; text-align: center; }
   .profile-bio-input { text-align: center; }
@@ -1510,6 +1520,9 @@ textarea.modal-input { font: 400 15px/1.5 var(--font-ui) !important; }
   .profile-stats-row { grid-template-columns: 1fr 1fr; gap: 8px; }
   .profile-stat { padding: 12px 14px; }
   .profile-stat-val { font-size: 20px; }
+  .profile-stats-row.six { grid-template-columns: repeat(3, 1fr); }
+  .profile-stats-row.six .profile-stat { padding: 10px 12px; }
+  .profile-stats-row.six .profile-stat-val { font-size: 18px; }
   .profile-mobile-actions { display: flex; gap: 8px; margin: 0 0 16px; justify-content: center; }
 
   /* People / public profile */
@@ -1591,6 +1604,7 @@ textarea.modal-input { font: 400 15px/1.5 var(--font-ui) !important; }
 .pr-cta .btn-primary { width: 100%; justify-content: center; }
 .pr-cta .pr-signin { display: inline-block; margin-top: 12px; color: #fff; opacity: .85; font-size: 14px; background: none; border: 0; text-decoration: underline; cursor: pointer; }
 .pr-missing { text-align: center; padding: 60px 20px; }
+.lb-scrim { position: absolute; inset: 0; background: radial-gradient(90% 48% at 24% 52%, rgba(20,28,18,.94) 0%, rgba(20,28,18,.8) 45%, transparent 100%); }
 #login {
   position: fixed; inset: 0; background: var(--bg); z-index: 10000;
   display: none; align-items: stretch; justify-content: stretch; overflow-y: auto;
@@ -1665,11 +1679,11 @@ textarea.modal-input { font: 400 15px/1.5 var(--font-ui) !important; }
 #filter-backdrop.open { opacity: 1; pointer-events: auto; }
 #filter-drawer {
   position: fixed; top: 0; right: 0; bottom: 0; width: 380px; max-width: 100vw;
-  background: var(--surface); z-index: 850; box-shadow: var(--sh-3);
-  transform: translateX(100%); transition: transform 0.28s var(--ease);
+  background: var(--surface); z-index: 850; visibility: hidden;
+  transform: translateX(100%); transition: transform .28s var(--ease), visibility 0s .28s;
   display: flex; flex-direction: column;
 }
-#filter-drawer.open { transform: translateX(0); }
+#filter-drawer.open { transform: none; visibility: visible; box-shadow: var(--sh-3); transition: transform .28s var(--ease), visibility 0s; }
 /* Wider on desktop — "an overwhelming amount of filters" (2026-09-23) is a
    room problem too: the 380px width was tuned for the mobile bottom-sheet
    breakpoint below, not for a pointer+keyboard desktop session with room to
@@ -1697,7 +1711,7 @@ textarea.modal-input { font: 400 15px/1.5 var(--font-ui) !important; }
 }
 .fd-sec-head > span:first-child { flex: 1; }
 .fd-sec-head:hover { background: var(--paper2); }
-.fd-caret { color: var(--text-3); transition: transform 0.15s; font-size: 12px; }
+.fd-caret { color: var(--text-3); transition: transform 0.15s; width: 18px; height: 18px; flex-shrink: 0; }
 .fd-section.collapsed .fd-caret { transform: rotate(-90deg); }
 .fd-dot { width: 8px; height: 8px; border-radius: 50%; background: var(--accent); flex-shrink: 0; }
 .fd-section:not(.has-active) .fd-dot { visibility: hidden; }
@@ -1791,9 +1805,12 @@ textarea.modal-input { font: 400 15px/1.5 var(--font-ui) !important; }
 .av-table th {
   position: sticky; top: 0; background: var(--surface); text-align: left; padding: 12px 14px; z-index: 1;
   font: 600 12px var(--font-ui); letter-spacing: 0.04em; text-transform: uppercase;
-  color: var(--text-3); border-bottom: 1px solid var(--border); cursor: pointer; white-space: nowrap;
+  color: var(--text-3); border-bottom: 1px solid var(--border); white-space: nowrap;
 }
-.av-table th:hover { color: var(--ink); }
+.av-table th button { font: inherit; letter-spacing: inherit; text-transform: inherit; color: inherit; background: none; border: 0; padding: 0; cursor: pointer; }
+.av-table th button:hover { color: var(--ink); }
+.av-bar { display: flex; align-items: center; justify-content: space-between; }
+.av-meta, .av-sort { display: none; }
 .av-arrow { color: var(--accent); }
 .av-table td { padding: 12px 14px; border-bottom: 1px solid var(--border); color: var(--ink); white-space: nowrap; font-variant-numeric: tabular-nums; }
 .av-table tbody tr:last-child td { border-bottom: none; }
@@ -1807,12 +1824,19 @@ textarea.modal-input { font: 400 15px/1.5 var(--font-ui) !important; }
   #filter-drawer { width: 100vw; }
   .av-header { padding: 16px 14px 10px; }
   .av-title { font-size: 28px; }
-  .av-controls { width: 100%; }
-  .av-search { flex: 1; width: auto; }
+  .av-controls { width: 100%; min-width: 0; }
+  .av-filter-btn { flex-shrink: 0; }
+  .av-search { flex: 1; width: auto; min-width: 0; font-size: 16px; }
   .av-table-wrap { margin: 0 10px calc(20px + var(--safe-b)); }
-  .av-table .av-col-opt { display: none; }
-  .av-table td, .av-table th { padding: 11px 10px; }
-  .av-count { padding: 0 16px 8px; }
+  /* One row per activity: name over its details, distance on the right. */
+  .av-table thead, .av-table .av-col-opt, .av-table .av-col-wide { display: none; }
+  .av-table td { padding: 12px 14px; font-weight: 600; text-align: right; }
+  .av-table td.av-name-cell { min-width: 0; width: 100%; text-align: left; overflow-wrap: anywhere; }
+  .av-table td.av-empty { text-align: center; font-weight: 400; white-space: normal; }
+  .av-meta { display: block; margin: 2px 0 0 17px; font: 400 13px/1.4 var(--font-ui); color: var(--text-3); }
+  .av-bar { padding: 0 14px 8px 16px; }
+  .av-count { padding: 0; }
+  .av-sort { display: block; border: 0; background: none; font: 600 16px var(--font-ui); color: var(--text-2); padding: 8px 0; text-align: right; max-width: 190px; }
 }
 </style>
 </head>
@@ -1886,6 +1910,7 @@ textarea.modal-input { font: 400 15px/1.5 var(--font-ui) !important; }
         <circle cx="40" cy="300" r="5" fill="#B8934A"/><circle cx="200" cy="60" r="5" fill="#B8934A"/>
       </g>
     </svg>
+    <div class="lb-scrim" aria-hidden="true"></div>
     <div class="lb-top"><svg class="wordmark-mark" viewBox="0 0 32 32"><use href="#logo-mark"/></svg><span>Relic</span></div>
     <div class="lb-copy">
       <h1>Every place you've been, on one map.</h1>
@@ -1903,8 +1928,8 @@ textarea.modal-input { font: 400 15px/1.5 var(--font-ui) !important; }
   <p class="lc-sub" id="login-subheading">Sign in to pick up where you left off.</p>
   <div class="login-invite" id="login-invite" hidden></div>
   <form id="login-form">
-    <input type="email" id="login-email" placeholder="you@email.com" autocomplete="email" required>
-    <input type="password" id="login-password" placeholder="password" autocomplete="current-password" minlength="6" required>
+    <input type="email" id="login-email" placeholder="Email" aria-label="Email" autocomplete="email" required>
+    <input type="password" id="login-password" placeholder="Password" aria-label="Password" autocomplete="current-password" minlength="6" required>
     <label id="login-consent-row" class="login-consent-row" hidden>
       <input type="checkbox" id="login-consent">
       I agree to the <a href="terms.html" target="_blank" onclick="event.stopPropagation()">Terms of Service</a>
@@ -2121,7 +2146,7 @@ textarea.modal-input { font: 400 15px/1.5 var(--font-ui) !important; }
       </div>
 
       <!-- Activity-list pill (top left) — opens #sidebar -->
-      <button class="map-pill" id="list-toggle" onclick="toggleSidebar()" aria-label="Show activity list">
+      <button class="map-pill" id="list-toggle" onclick="toggleSidebar()" aria-label="Activities, show list">
         <svg class="ic"><use href="#i-list"/></svg>Activities <span class="pill-count" id="list-toggle-count"></span>
       </button>
 
@@ -2195,23 +2220,31 @@ textarea.modal-input { font: 400 15px/1.5 var(--font-ui) !important; }
     <div class="view" id="activities-view">
       <div class="av-wrap">
         <div class="av-header">
-          <div class="av-title">Activities</div>
+          <h1 class="av-title">Activities</h1>
           <div class="av-controls">
             <input class="av-search" id="av-search" type="text" placeholder="Search activities" oninput="onSearchInput(this.value)">
             <button class="av-filter-btn" onclick="openFilterDrawer()"><svg class="ic"><use href="#i-sliders"/></svg>Filters <span class="av-fcount" id="av-fcount" hidden></span></button>
           </div>
         </div>
         <div id="filter-chips-activities" class="filter-chips"></div>
-        <div class="av-count" id="av-count"></div>
+        <div class="av-bar">
+          <div class="av-count" id="av-count"></div>
+          <!-- Phones hide the table header, so sorting needs its own control there. -->
+          <select class="av-sort" id="av-sort" aria-label="Sort activities" onchange="setActivitiesSortExact(this.value)">
+            <option value="date:desc">Newest first</option><option value="date:asc">Oldest first</option>
+            <option value="distance:desc">Longest distance</option><option value="duration:desc">Longest time</option>
+            <option value="elevation:desc">Most climbing</option><option value="name:asc">Name A–Z</option>
+          </select>
+        </div>
         <div class="av-table-wrap">
           <table class="av-table">
             <thead><tr>
-              <th data-col="name" onclick="setActivitiesSort('name')">Name</th>
-              <th data-col="date" onclick="setActivitiesSort('date')">Date</th>
-              <th data-col="type" onclick="setActivitiesSort('type')">Type</th>
-              <th data-col="distance" onclick="setActivitiesSort('distance')">Distance</th>
-              <th data-col="duration" class="av-col-opt" onclick="setActivitiesSort('duration')">Time</th>
-              <th data-col="elevation" class="av-col-opt" onclick="setActivitiesSort('elevation')">Elev</th>
+              <th data-col="name"><button onclick="setActivitiesSort(\'name\')">Name</button></th>
+              <th data-col="date"><button onclick="setActivitiesSort(\'date\')">Date</button></th>
+              <th data-col="type"><button onclick="setActivitiesSort(\'type\')">Type</button></th>
+              <th data-col="distance"><button onclick="setActivitiesSort(\'distance\')">Distance</button></th>
+              <th data-col="duration" class="av-col-opt"><button onclick="setActivitiesSort(\'duration\')">Time</button></th>
+              <th data-col="elevation" class="av-col-opt"><button onclick="setActivitiesSort(\'elevation\')">Elev</button></th>
               <th class="av-col-opt">HR</th>
             </tr></thead>
             <tbody id="av-tbody"></tbody>
@@ -2248,7 +2281,7 @@ textarea.modal-input { font: 400 15px/1.5 var(--font-ui) !important; }
     <!-- PROFILE VIEW (your own) -->
     <div class="view" id="profile-view">
       <div class="profile-wrap">
-        <div class="profile-cover-wrap" onclick="viewProfileOnMainMap(currentUser.id,null,true)" onkeydown="if(event.key==='Enter')viewProfileOnMainMap(currentUser.id,null,true)" role="button" tabindex="0" aria-label="View your full map and every activity">
+        <div class="profile-cover-wrap" onclick="viewProfileOnMainMap(currentUser.id,null,true)" onkeydown="if(event.key==='Enter')viewProfileOnMainMap(currentUser.id,null,true)" role="button" tabindex="0" aria-label="View full map and every activity">
           <div class="profile-cover" id="profile-cover"></div>
           <div class="cover-hint"><svg class="ic"><use href="#i-map"/></svg>View full map</div>
         </div>
@@ -2344,7 +2377,7 @@ textarea.modal-input { font: 400 15px/1.5 var(--font-ui) !important; }
               <div class="strava-state" id="sharing-state">Checking…</div>
             </div>
             <div class="strava-actions">
-              <button class="btn-primary" onclick="bulkSetVisibility(true)"><svg class="ic"><use href="#i-globe"/></svg>Make all public</button>
+              <button class="btn-ghost" onclick="bulkSetVisibility(true)"><svg class="ic"><use href="#i-globe"/></svg>Make all public</button>
               <button class="btn-ghost" onclick="bulkSetVisibility(false)"><svg class="ic"><use href="#i-lock"/></svg>Make all private</button>
             </div>
           </div>
@@ -2630,7 +2663,7 @@ textarea.modal-input { font: 400 15px/1.5 var(--font-ui) !important; }
     <div class="import-progress" id="import-progress"></div>
     <div class="modal-actions">
       <button class="btn-ghost" onclick="closeImport()">Cancel</button>
-      <button class="btn-primary" id="import-btn" onclick="doImport()">Add to Archive</button>
+      <button class="btn-primary" id="import-btn" onclick="doImport()">Add to map</button>
     </div>
   </div>
 </div>
@@ -4184,7 +4217,9 @@ let _fdCollapsed = new Set(FD_SECTION_IDS);
 let _fdExtraShown = new Set();
 function toggleFilterSection(id) {
   if (_fdCollapsed.has(id)) _fdCollapsed.delete(id); else _fdCollapsed.add(id);
-  document.getElementById(id)?.classList.toggle('collapsed');
+  const el = document.getElementById(id); if (!el) return;
+  el.classList.toggle('collapsed');
+  el.querySelector('.fd-sec-head')?.setAttribute('aria-expanded', String(!_fdCollapsed.has(id)));
 }
 
 const _SRC_LABEL = { strava:'Strava', import:'Import', kml_import:'KML', manual:'Manual' };
@@ -4205,10 +4240,10 @@ function buildFilterDrawer() {
   if (!body) return;
   const sec = (id, title, html, active, removable) => `
     <div class="fd-section ${_fdCollapsed.has(id) ? 'collapsed' : ''} ${active ? 'has-active' : ''}" id="${id}">
-      <button class="fd-sec-head" onclick="toggleFilterSection('${id}')">
+      <button class="fd-sec-head" aria-expanded="${!_fdCollapsed.has(id)}" onclick="toggleFilterSection('${id}')">
         <span>${title}</span><span class="fd-dot"></span>
         ${removable ? `<span class="fd-sec-remove" onclick="event.stopPropagation();removeExtraFilterSection('${id}')">Remove</span>` : ''}
-        <span class="fd-caret">▾</span>
+        <svg class="ic fd-caret" aria-hidden="true"><use href="#i-chevron-down"/></svg>
       </button>
       <div class="fd-sec-body">${html}</div>
     </div>`;
@@ -4521,6 +4556,7 @@ function setActivitiesSort(col) {
   else { avSort = col; avSortDir = col === 'name' ? 'asc' : 'desc'; }
   renderActivitiesView();
 }
+function setActivitiesSortExact(v) { [avSort, avSortDir] = v.split(':'); renderActivitiesView(); }
 function renderActivitiesView() {
   const tb = document.getElementById('av-tbody');
   if (!tb) return;
@@ -4543,23 +4579,26 @@ function renderActivitiesView() {
   tb.innerHTML = rows.slice(0, cap).map(m => {
     const g = getGroup(m.type), color = m.customColor || getColor(m.type);
     const date = m.date ? new Date(m.date).toLocaleDateString('en-GB', { day:'numeric', month:'short', year:'numeric' }) : '—';
-    return `<tr onclick="goToActivity('${m.id}')">
-      <td class="av-name-cell"><span class="av-type-dot" style="background:${color}"></span>${escapeHtml(m.name)}</td>
-      <td>${date}</td>
-      <td>${TYPE_CONFIG[g]?.label || m.type}</td>
+    return `<tr tabindex="0" onclick="goToActivity(${jsAttr(m.id)})" onkeydown="if(event.key==='Enter')this.click()">
+      <td class="av-name-cell"><span class="av-type-dot" style="background:${color}"></span>${escapeHtml(m.name)}<div class="av-meta">${date} · ${escapeHtml(TYPE_CONFIG[g]?.label || m.type)}${m.duration ? ' · ' + formatDur(m.duration) : ''}</div></td>
+      <td class="av-col-wide">${date}</td>
+      <td class="av-col-wide">${escapeHtml(TYPE_CONFIG[g]?.label || m.type)}</td>
       <td>${m.distance ? fmtDist(m.distance) : '—'}</td>
       <td class="av-col-opt">${m.duration ? formatDur(m.duration) : '—'}</td>
       <td class="av-col-opt">${m.elevation ? fmtElev(m.elevation) : '—'}</td>
       <td class="av-col-opt">${m.avgHR ? m.avgHR + ' bpm' : '—'}</td>
     </tr>`;
   }).join('') || `<tr><td colspan="7" class="av-empty">No activities match these filters.</td></tr>`;
+  const sortEl = document.getElementById('av-sort');
+  if (sortEl) sortEl.value = avSort + ':' + avSortDir; // blank when the table is sorted a way the menu doesn't list
   document.querySelectorAll('#activities-view th[data-col]').forEach(th => {
     th.querySelector('.av-arrow')?.remove();
+    th.setAttribute('aria-sort', th.dataset.col !== avSort ? 'none' : avSortDir === 'asc' ? 'ascending' : 'descending');
     if (th.dataset.col === avSort) {
       const s = document.createElement('span');
       s.className = 'av-arrow';
       s.textContent = avSortDir === 'asc' ? ' ▲' : ' ▼';
-      th.appendChild(s);
+      th.querySelector('button').appendChild(s);
     }
   });
 }
@@ -4578,7 +4617,9 @@ function renderList() {
       <div class="ai-info"><div class="ai-name">${escapeHtml(m.name)}</div><div class="ai-meta"><span>${date}</span><span>${TYPE_CONFIG[getGroup(m.type)]?.label||m.type}</span></div></div>
       <div class="ai-right"><div class="ai-dist">${m.distance?fmtDist(m.distance):'—'}</div>
       ${badges.length?`<div class="ai-badges">${badges.map(b=>`<span class="ai-badge">${b}</span>`).join('')}</div>`:''}</div>`;
+    item.tabIndex = 0; item.setAttribute('role', 'button');
     item.onclick = () => { showDetail(m.id); flyToTrack(m); };
+    item.onkeydown = e => { if (e.key === 'Enter') item.click(); };
     list.appendChild(item);
   });
 }
@@ -4810,8 +4851,8 @@ function showDetail(memId, back) {
   document.getElementById('d-note').value=mem.note||'';
   document.getElementById('d-note').style.display='';
   document.getElementById('d-visibility').innerHTML=
-    `<button class="visibility-btn ${!mem.isPublic?'active':''}" onclick="setVisibility('${memId}',false,this)">🔒 Private</button>` +
-    `<button class="visibility-btn ${mem.isPublic?'active':''}" onclick="setVisibility('${memId}',true,this)">🌐 Public</button>`;
+    `<button class="visibility-btn ${!mem.isPublic?'active':''}" onclick="setVisibility('${memId}',false,this)"><svg class="ic"><use href="#i-lock"/></svg>Private</button>` +
+    `<button class="visibility-btn ${mem.isPublic?'active':''}" onclick="setVisibility('${memId}',true,this)"><svg class="ic"><use href="#i-globe"/></svg>Public</button>`;
   document.getElementById('d-privacy-radius-row').style.display = mem.isPublic ? '' : 'none';
   renderPrivacyUnitButtons();
   document.getElementById('d-privacy-radius').value = metersToUnit(mem.privacyRadiusM || 0, privacyUnit) || '';
@@ -5111,6 +5152,14 @@ async function onTypeChange(val) {
 function onNoteEdit() { if(!selectedId) return; db[selectedId].note=document.getElementById('d-note').value; markDirty(selectedId); }
 function onPrivateNoteEdit() { if(!selectedId) return; db[selectedId].privateNote=document.getElementById('d-private-note').value; markDirty(selectedId); }
 function setVisibility(memId, isPublic, btn) {
+  // Same default as the bulk actions: going public hides the first and last
+  // 500 m unless you've already chosen a radius. Set it to 0 afterwards to
+  // show the whole track.
+  if (isPublic && !db[memId].isPublic && !db[memId].privacyRadiusM) {
+    db[memId].privacyRadiusM = 500;
+    document.getElementById('d-privacy-radius').value = metersToUnit(500, privacyUnit);
+    toast('Public. The first and last 500 m stay hidden.', { icon: 'globe' });
+  }
   db[memId].isPublic = isPublic;
   document.querySelectorAll('#d-visibility .visibility-btn').forEach(b=>b.classList.remove('active'));
   btn.classList.add('active');
@@ -7343,7 +7392,7 @@ function renderFeedStoryCard(container, story, profile) {
     <div class="fc-glyph" onclick="${open}" title="Open this relic">${storyGlyphSvg(story)}</div>
     <div class="fc-name" onclick="${open}">${escapeHtml(story.title || 'Untitled relic')}</div>`;
   if (story.narrative) h += `<div class="fc-note">${escapeHtml(story.narrative)}</div>`;
-  if (typeKeys.length) h += `<div class="fc-story-types">${typeKeys.map(k => `<span class="fc-story-type-pill" style="background:${escapeHtml(TYPE_CONFIG[k]?.color || '#92400e')}">${escapeHtml(TYPE_CONFIG[k]?.label || k)} · ${story._typeBreakdown[k] || 0}</span>`).join('')}</div>`;
+  if (typeKeys.length) h += `<div class="fc-story-types">${typeKeys.map(k => `<span class="fc-story-type-pill" style="--dot:${escapeHtml(TYPE_CONFIG[k]?.color || '#92400e')}">${escapeHtml(TYPE_CONFIG[k]?.label || k)} · ${story._typeBreakdown[k] || 0}</span>`).join('')}</div>`;
   h += `<div class="fc-stats">
       <div class="fc-stat"><div class="fc-stat-val">${story._totalDistance > 0 ? fmtKm(story._totalDistance) : '—'}</div><div class="fc-stat-label">Distance</div></div>
       <div class="fc-stat"><div class="fc-stat-val">${story._totalDuration > 0 ? formatDur(story._totalDuration) : '—'}</div><div class="fc-stat-label">Time</div></div>
@@ -7354,7 +7403,7 @@ function renderFeedStoryCard(container, story, profile) {
   // Same as the shared card: the glyph leads and the map lives in the relic.
   const ph = storyPhotos(story).slice(0, 6);
   if (ph.length) h += `<div class="fc-photos">${ph.map(p =>
-    `<button class="fc-photo" onclick="openLightboxUrl(${jsAttr(p.url)})"><img src="${escapeHtml(p.url)}" alt="" loading="lazy"></button>`).join('')}</div>`;
+    `<button class="fc-photo" aria-label="Open photo" onclick="openLightboxUrl(${jsAttr(p.url)})"><img src="${escapeHtml(p.url)}" alt="" loading="lazy"></button>`).join('')}</div>`;
   if (mood) h += `<div class="fc-mood">${mood.emoji} Felt ${escapeHtml(mood.label.toLowerCase())}</div>`;
   h += `<footer class="fc-actions">${story.isPublic ? relicSocialButtons() : `<button class="fc-act" onclick="setStoryVisibility(${jsAttr(story.id)},true).then(buildFeed)"><svg class="ic"><use href="#i-globe"/></svg>Share with followers</button>`}<span class="fc-spacer"></span><button class="fc-act" onclick="shareStoryImage(${jsAttr(story.id)})" title="Share as image" aria-label="Share as image"><svg class="ic"><use href="#i-image"/></svg></button>${story.isPublic ? `<button class="fc-act" onclick="shareStory(${jsAttr(currentUser.id)},${jsAttr(story.id)},${jsAttr(story.title)})" aria-label="Share"><svg class="ic"><use href="#i-share"/></svg></button>` : ''}<button class="fc-view-btn" onclick="${open}"><svg class="ic" style="width:16px;height:16px"><use href="#i-map"/></svg>View relic</button></footer><div class="fc-comments" hidden></div></article>`;
   container.insertAdjacentHTML('beforeend', h);
@@ -8266,14 +8315,14 @@ function renderPublicStoryCard(r, prof, photoUrls) {
     <div class="fc-glyph" onclick="${open}" title="Open this relic">${publicGlyphSvg(r)}</div>
     <div class="fc-name" onclick="${open}">${escapeHtml(r.title || 'Untitled relic')}</div>
     ${r.narrative ? `<div class="fc-note">${escapeHtml(r.narrative)}</div>` : ''}
-    ${types.length ? `<div class="fc-story-types">${types.map(([k, n]) => `<span class="fc-story-type-pill" style="background:${escapeHtml(TYPE_CONFIG[k]?.color || '#92400e')}">${escapeHtml(TYPE_CONFIG[k]?.label || k)} · ${n}</span>`).join('')}</div>` : ''}
+    ${types.length ? `<div class="fc-story-types">${types.map(([k, n]) => `<span class="fc-story-type-pill" style="--dot:${escapeHtml(TYPE_CONFIG[k]?.color || '#92400e')}">${escapeHtml(TYPE_CONFIG[k]?.label || k)} · ${n}</span>`).join('')}</div>` : ''}
     <div class="fc-stats">
       <div class="fc-stat"><div class="fc-stat-val">${r.distance > 0 ? fmtKm(r.distance) : '—'}</div><div class="fc-stat-label">Distance</div></div>
       <div class="fc-stat"><div class="fc-stat-val">${r.duration > 0 ? formatDur(r.duration) : '—'}</div><div class="fc-stat-label">Time</div></div>
-      <div class="fc-stat"><div class="fc-stat-val">${r.moment_count || 0}</div><div class="fc-stat-label">Activities</div></div>
+      <div class="fc-stat"><div class="fc-stat-val">${Number(r.moment_count) || 0}</div><div class="fc-stat-label">Activities</div></div>
     </div>
     ${(photoUrls || []).length ? `<div class="fc-photos">${photoUrls.slice(0, 6).map(u =>
-      `<button class="fc-photo" onclick="openLightboxUrl(${jsAttr(u)})"><img src="${escapeHtml(u)}" alt="" loading="lazy"></button>`).join('')}</div>` : ''}
+      `<button class="fc-photo" aria-label="Open photo" onclick="openLightboxUrl(${jsAttr(u)})"><img src="${escapeHtml(u)}" alt="" loading="lazy"></button>`).join('')}</div>` : ''}
     ${mood ? `<div class="fc-mood">${mood.emoji} Felt ${escapeHtml(mood.label.toLowerCase())}</div>` : ''}
     <footer class="fc-actions">${relicSocialButtons()}<span class="fc-spacer"></span>
       <button class="fc-act" onclick="shareStory(${jsAttr(r.user_id)},${jsAttr(r.story_id)},${jsAttr(r.title)})" title="Share" aria-label="Share"><svg class="ic"><use href="#i-share"/></svg></button>
@@ -9589,6 +9638,7 @@ async function renderNotifications(seen) {
     const p = byId[n.actor] || { name: 'Someone' };
     const post = n.storyId ? db[n.storyId] : n.activityId && db[n.activityId];
     const actName = n.storyId ? `your relic <b>${escapeHtml(post?.title || 'Untitled')}</b>` : `<b>${escapeHtml(post?.name || 'your activity')}</b>`;
+    if (n.kind === 'follow') myFollowerIds.add(n.actor); // so the button reads "Follow back" even before People has loaded
     const text = n.kind === 'follow' ? `<b>${escapeHtml(p.name)}</b> started following you`
       : n.kind === 'like' ? `<b>${escapeHtml(p.name)}</b> liked ${actName}`
       : `<b>${escapeHtml(p.name)}</b> commented on ${actName}: <q>${escapeHtml((n.body || '').slice(0, 120))}</q>`;
@@ -9683,7 +9733,7 @@ function renderPublicRelicPage({ relic: r, author, photos, likes, comments }) {
         <div class="pr-title">${escapeHtml(r.title || 'Untitled relic')}</div>
         ${range ? `<div class="pr-dates">${escapeHtml(range)}</div>` : ''}
         ${r.narrative ? `<div class="pr-note">${escapeHtml(r.narrative)}</div>` : ''}
-        ${types.length ? `<div class="fc-story-types" style="justify-content:center">${types.map(([k, n]) => `<span class="fc-story-type-pill" style="background:${escapeHtml(TYPE_CONFIG[k]?.color || '#92400e')}">${escapeHtml(TYPE_CONFIG[k]?.label || k)} · ${Number(n) || 0}</span>`).join('')}</div>` : ''}
+        ${types.length ? `<div class="fc-story-types" style="justify-content:center">${types.map(([k, n]) => `<span class="fc-story-type-pill" style="--dot:${escapeHtml(TYPE_CONFIG[k]?.color || '#92400e')}">${escapeHtml(TYPE_CONFIG[k]?.label || k)} · ${n}</span>`).join('')}</div>` : ''}
         <div class="fc-stats">
           ${stat(r.distance > 0 ? fmtKm(r.distance) : '—', 'Distance')}
           ${stat(r.duration > 0 ? formatDur(r.duration) : '—', 'Time')}
@@ -9691,7 +9741,7 @@ function renderPublicRelicPage({ relic: r, author, photos, likes, comments }) {
         </div>
         ${overlays.length ? `<div class="pr-map">${mapboxStaticImg(overlays, 600, 340)}</div>` : ''}
         ${(photos || []).length ? `<div class="fc-photos" style="margin-top:14px">${photos.slice(0, 9).map(u =>
-          `<button class="fc-photo" onclick="openLightboxUrl(${jsAttr(u)})"><img src="${escapeHtml(u)}" alt="" loading="lazy"></button>`).join('')}</div>` : ''}
+          `<button class="fc-photo" aria-label="Open photo" onclick="openLightboxUrl(${jsAttr(u)})"><img src="${escapeHtml(u)}" alt="" loading="lazy"></button>`).join('')}</div>` : ''}
         <div class="pr-reactions">
           <span><svg class="ic"><use href="#i-heart"/></svg>${Number(likes) || 0} ${likes === 1 ? 'like' : 'likes'}</span>
           <span><svg class="ic"><use href="#i-message"/></svg>${Number(comments) || 0} ${comments === 1 ? 'comment' : 'comments'}</span>
@@ -10729,7 +10779,9 @@ let _storyMood = null;
 
 function buildStoryTypeFilters() {
   const container = document.getElementById('sm-type-filters');
-  container.innerHTML = Object.entries(TYPE_CONFIG).map(([key, cfg]) => {
+  // Only the types you have: 20-odd chips you can't use bury the list below.
+  const have = new Set(getMoments().map(m => getGroup(m.type)));
+  container.innerHTML = Object.entries(TYPE_CONFIG).filter(([key]) => have.has(key)).map(([key, cfg]) => {
     const active = storyTypeFilters.has(key) ? ' active' : '';
     return '<button class="sm-filter-btn' + active + '" data-stype="' + key + '" onclick="toggleStoryTypeFilter(\'' + key + '\',this)">' + cfg.label + '</button>';
   }).join('');
@@ -10884,7 +10936,7 @@ function renderStoryMapPreview() {
     if (seg.length + 1 <= budget) { overlays.push(seg); budget -= seg.length + 1; }
   });
   const img = overlays.length ? mapboxStaticImg(overlays, 640, 360) : '';
-  el.innerHTML = img || `<div class="sm-map-empty">${mems.length ? 'These activities have no GPS tracks to draw.' : 'Pick activities on the left to see them on the map.'}</div>`;
+  el.innerHTML = img || `<div class="sm-map-empty">${mems.length ? 'These activities have no GPS tracks to draw.' : 'Pick some activities to see them here.'}</div>`;
 }
 
 async function saveStory() {
@@ -11288,7 +11340,9 @@ async function sendFeedback() {
   }
 }
 
-async function signOut() { flushAnalyticsQueue(false); try { posthog.reset(); } catch(e){} try { await sb.auth.signOut(); } catch(e){} location.reload(); }
+// Signing out must not leave your archive readable on a shared computer.
+function clearLocalArchive() { const k = _cacheKey(); if (k) try { localStorage.removeItem(k); } catch (e) {} }
+async function signOut() { clearLocalArchive(); flushAnalyticsQueue(false); try { posthog.reset(); } catch(e){} try { await sb.auth.signOut(); } catch(e){} location.reload(); }
 
 // ── GDPR: export my data ──
 async function exportMyData() {
@@ -11411,7 +11465,7 @@ _r('toggleFilterType',toggleFilterType);_r('toggleFilterSource',toggleFilterSour
 _r('selectAllFilterTypes',selectAllFilterTypes);_r('deselectAllFilterTypes',deselectAllFilterTypes);
 _r('setFilterRange',setFilterRange);_r('setFilterDate',setFilterDate);_r('setDatePreset',setDatePreset);_r('setAttrFilter',setAttrFilter);_r('setTrackWidth',setTrackWidth);_r('setTrackOpacity',setTrackOpacity);
 _r('addExtraFilterSection',addExtraFilterSection);_r('removeExtraFilterSection',removeExtraFilterSection);
-_r('clearFilters',clearFilters);_r('clearOneChip',clearOneChip);_r('onSearchInput',onSearchInput);_r('setActivitiesSort',setActivitiesSort);
+_r('clearFilters',clearFilters);_r('clearOneChip',clearOneChip);_r('onSearchInput',onSearchInput);_r('setActivitiesSort',setActivitiesSort);_r('setActivitiesSortExact',setActivitiesSortExact);
 _r('renderActivitiesView',renderActivitiesView);_r('buildFilterDrawer',buildFilterDrawer);
 _r('removeImportFile',removeImportFile);
 _r('applyFilters',applyFilters);_r('updateImportUI',updateImportUI);
