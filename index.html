@@ -7975,11 +7975,11 @@ function renderPublicStoryCard(r, prof, photoUrls) {
     <div class="fc-glyph" onclick="${open}" title="Open this relic">${publicGlyphSvg(r)}</div>
     <div class="fc-name" onclick="${open}">${escapeHtml(r.title || 'Untitled relic')}</div>
     ${r.narrative ? `<div class="fc-note">${escapeHtml(r.narrative)}</div>` : ''}
-    ${types.length ? `<div class="fc-story-types">${types.map(([k, n]) => `<span class="fc-story-type-pill" style="background:${escapeHtml(TYPE_CONFIG[k]?.color || '#92400e')}">${escapeHtml(TYPE_CONFIG[k]?.label || k)} · ${n}</span>`).join('')}</div>` : ''}
+    ${types.length ? `<div class="fc-story-types">${types.map(([k, n]) => `<span class="fc-story-type-pill" style="background:${escapeHtml(TYPE_CONFIG[k]?.color || '#92400e')}">${escapeHtml(TYPE_CONFIG[k]?.label || k)} · ${Number(n) || 0}</span>`).join('')}</div>` : ''}
     <div class="fc-stats">
       <div class="fc-stat"><div class="fc-stat-val">${r.distance > 0 ? fmtKm(r.distance) : '—'}</div><div class="fc-stat-label">Distance</div></div>
       <div class="fc-stat"><div class="fc-stat-val">${r.duration > 0 ? formatDur(r.duration) : '—'}</div><div class="fc-stat-label">Time</div></div>
-      <div class="fc-stat"><div class="fc-stat-val">${r.moment_count || 0}</div><div class="fc-stat-label">Activities</div></div>
+      <div class="fc-stat"><div class="fc-stat-val">${Number(r.moment_count) || 0}</div><div class="fc-stat-label">Activities</div></div>
     </div>
     ${(photoUrls || []).length ? `<div class="fc-photos">${photoUrls.slice(0, 6).map(u =>
       `<button class="fc-photo" onclick="openLightboxUrl(${jsAttr(u)})"><img src="${escapeHtml(u)}" alt="" loading="lazy"></button>`).join('')}</div>` : ''}
@@ -8050,7 +8050,10 @@ function encodedPolyOf(m) {
 }
 // A track overlay for the Static Images API.
 function pathOv(poly, color, width, opacity) {
-  const hex = String(color || '#C1502E').replace('#', '');
+  // Only plain hex: colours can come from other users' rows and this string
+  // lands in an HTML attribute.
+  const m = /^#?([0-9a-f]{6}|[0-9a-f]{3})$/i.exec(color || '');
+  const hex = m ? m[1] : 'C1502E';
   return `path-${width}+${hex}-${opacity}(${encodeURIComponent(poly)})`;
 }
 function mapboxStaticImg(overlays, w, h) {
