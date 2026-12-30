@@ -71,6 +71,25 @@ for (const [name, vp, mobile] of [['desktop', { width: 1360, height: 850 }, fals
 
 const page = await open({ width: 1360, height: 850 }, false);
 
+// Anything another user can store must not run in your browser.
+const ran = await page.evaluate(async () => {
+  window.__ran = [];
+  const poly = encodePolyline([[10, 60], [10.1, 60.1], [10.2, 60]]);
+  const evil = k => `#C1502E"><img src=x onerror="__ran.push('${k}')">`;
+  const row = { user_id: 'u', story_id: 's', title: evil('title'), narrative: evil('narrative'), mood: evil('mood'),
+    date_start: '2026-01-01', date_end: '2026-01-02', moment_count: evil('count'), distance: 1, duration: 1, elevation: 1,
+    polylines: [poly], colors: [evil('colors')], type_counts: { [evil('type')]: evil('type count') },
+    glyph_tracks: [{ p: [poly], c: evil('glyph'), k: evil('kind') }], glyph_style: evil('style'), glyph_colour: 'track', glyph_ink: evil('ink') };
+  const box = document.createElement('div'); document.body.append(box);
+  for (const colour of ['track', 'shade', 'one']) box.innerHTML += renderPublicStoryCard({ ...row, glyph_colour: colour }, { id: 'u', name: evil('author') }, [evil('photo')]);
+  box.innerHTML += publicRelicGridCard(row);
+  renderPublicCover([{ polylines: [poly], custom_color: evil('cover'), type: 'Run' }]);
+  await new Promise(r => setTimeout(r, 500));
+  box.remove();
+  return window.__ran;
+});
+check(!ran.length, `other users' data can't run script${ran.length ? ' — ' + ran.join(', ') : ''}`);
+
 // Going public must hide where you live unless you've said otherwise.
 const radius = await page.evaluate(() => {
   const m = getMoments().find(m => !m.isPublic); m.privacyRadiusM = 0;

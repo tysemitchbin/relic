@@ -8315,7 +8315,7 @@ function renderPublicStoryCard(r, prof, photoUrls) {
     <div class="fc-glyph" onclick="${open}" title="Open this relic">${publicGlyphSvg(r)}</div>
     <div class="fc-name" onclick="${open}">${escapeHtml(r.title || 'Untitled relic')}</div>
     ${r.narrative ? `<div class="fc-note">${escapeHtml(r.narrative)}</div>` : ''}
-    ${types.length ? `<div class="fc-story-types">${types.map(([k, n]) => `<span class="fc-story-type-pill" style="--dot:${escapeHtml(TYPE_CONFIG[k]?.color || '#92400e')}">${escapeHtml(TYPE_CONFIG[k]?.label || k)} · ${n}</span>`).join('')}</div>` : ''}
+    ${types.length ? `<div class="fc-story-types">${types.map(([k, n]) => `<span class="fc-story-type-pill" style="--dot:${escapeHtml(TYPE_CONFIG[k]?.color || '#92400e')}">${escapeHtml(TYPE_CONFIG[k]?.label || k)} · ${Number(n) || 0}</span>`).join('')}</div>` : ''}
     <div class="fc-stats">
       <div class="fc-stat"><div class="fc-stat-val">${r.distance > 0 ? fmtKm(r.distance) : '—'}</div><div class="fc-stat-label">Distance</div></div>
       <div class="fc-stat"><div class="fc-stat-val">${r.duration > 0 ? formatDur(r.duration) : '—'}</div><div class="fc-stat-label">Time</div></div>
@@ -8390,7 +8390,10 @@ function encodedPolyOf(m) {
 }
 // A track overlay for the Static Images API.
 function pathOv(poly, color, width, opacity) {
-  const hex = String(color || '#C1502E').replace('#', '');
+  // Colours come from other users' rows and this string lands in an HTML
+  // attribute, so anything that isn't plain hex is dropped (stored XSS).
+  const m = /^#?([0-9a-f]{6}|[0-9a-f]{3})$/i.exec(color || '');
+  const hex = m ? m[1] : 'C1502E';
   return `path-${width}+${hex}-${opacity}(${encodeURIComponent(poly)})`;
 }
 function mapboxStaticImg(overlays, w, h) {
@@ -9733,7 +9736,7 @@ function renderPublicRelicPage({ relic: r, author, photos, likes, comments }) {
         <div class="pr-title">${escapeHtml(r.title || 'Untitled relic')}</div>
         ${range ? `<div class="pr-dates">${escapeHtml(range)}</div>` : ''}
         ${r.narrative ? `<div class="pr-note">${escapeHtml(r.narrative)}</div>` : ''}
-        ${types.length ? `<div class="fc-story-types" style="justify-content:center">${types.map(([k, n]) => `<span class="fc-story-type-pill" style="--dot:${escapeHtml(TYPE_CONFIG[k]?.color || '#92400e')}">${escapeHtml(TYPE_CONFIG[k]?.label || k)} · ${n}</span>`).join('')}</div>` : ''}
+        ${types.length ? `<div class="fc-story-types" style="justify-content:center">${types.map(([k, n]) => `<span class="fc-story-type-pill" style="--dot:${escapeHtml(TYPE_CONFIG[k]?.color || '#92400e')}">${escapeHtml(TYPE_CONFIG[k]?.label || k)} · ${Number(n) || 0}</span>`).join('')}</div>` : ''}
         <div class="fc-stats">
           ${stat(r.distance > 0 ? fmtKm(r.distance) : '—', 'Distance')}
           ${stat(r.duration > 0 ? formatDur(r.duration) : '—', 'Time')}

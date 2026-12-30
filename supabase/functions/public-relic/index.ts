@@ -41,12 +41,14 @@ Deno.serve(async (req) => {
     sb.from("relic_comments").select("id", { count: "exact", head: true }).eq("story_user_id", u).eq("story_id", s),
   ]);
 
-  // Only paths the snapshot itself lists — never anything else in the bucket.
-  const paths = (row.photos || []).filter((p: unknown) => typeof p === "string").slice(0, 12);
+  // Only paths the snapshot itself lists, and only from the owner's own folder:
+  // the owner writes this row, so an unchecked path would sign anyone's file.
+  const own = (p: unknown): p is string => typeof p === "string" && p.startsWith(`${row.user_id}/`) && !p.includes("..");
+  const paths = (row.photos || []).filter(own).slice(0, 12);
   const signed = paths.length ? (await sb.storage.from("photos").createSignedUrls(paths, PHOTO_TTL)).data || [] : [];
   let avatarUrl = null;
-  if (prof?.avatar_path) {
-    avatarUrl = (await sb.storage.from("photos").createSignedUrl(prof.avatar_path, PHOTO_TTL)).data?.signedUrl || null;
+  if (own(prof?.avatar_path)) {
+    avatarUrl = (await sb.storage.from("photos").createSignedUrl(prof!.avatar_path, PHOTO_TTL)).data?.signedUrl || null;
   }
 
   const { photos: _paths, ...relic } = row;
