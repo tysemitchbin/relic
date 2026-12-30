@@ -80,6 +80,56 @@ future sessions would need.
   same `strava_upsert_activities()` pattern as `type_edited` — must run
   before this ships, or every save fails) so a resync can't revert the fix.
 
+- **Product analytics go through `track(event, props)`** (`growth-redesign`,
+  2026-09-24), never `posthog.capture` directly. It holds events in
+  localStorage until the EU opt-in banner is answered, then sends or drops
+  them, and it no-ops in `?demo`/localhost. Fire it after the thing has
+  *succeeded* (post-save), with small snake_case props and never user text.
+  Every event is listed in `docs/analytics.md` — add a row there with any new
+  one. `docs/beta-metrics.sql` is the consent-independent scorecard read
+  straight from Supabase.
+
+## Places (`growth-redesign`, 2026-09-25)
+
+Countries and cities you've been, worked out **on the device** — no
+geocoding service (Mapbox's free geocoding results aren't meant to be
+stored; this is free, instant and has no terms to mind).
+
+- **Data:** `data/countries.json` (Natural Earth 1:50m outer rings,
+  `[cc, name, bbox, rings]`, coordinates ×100; a few official names
+  shortened, e.g. "United States"; rings crossing the antimeridian — RU, FJ,
+  AQ — are **unwrapped** to 180°–190° so each is one continuous shape, and
+  `geoCountryAt` also tries lng+360 for western points: without it the
+  wrap edge made all of Lofoten "Russia") and `data/cities.json` (GeoNames
+  towns **≥1,000** people, columnar — ≥5,000 missed whole regions: Lofoten's
+  biggest town, Svolvær, has ~4,200). UI calls them "Towns & cities". Fetched once by `loadGeoData()`, only when places
+  are first needed. **GeoNames is CC BY 4.0 — keep the credit line on the
+  Places page.**
+- **Per point** (`geoPlaceAt`, cached per ~1 km cell): country = the outline
+  it falls in, else the nearest town's country within 40 km (offshore);
+  city = nearest town within `PLACE_CITY_KM` (20) *in that country*.
+- **Per activity** (`placesOfMoment`, memoised): start, end, and 4 points
+  along the track — but a **flight counts only its two ends** (you don't
+  visit what you fly over). Pins count at their spot.
+- **Aggregate** (`computePlaces()` → `_places`): country → cities, visit
+  ids, and the *first* visit — skipping placeholder dates via
+  `relicSuggestPlaceholderTimes`, so a year-only import can't be a "first".
+- **Where it shows:** Countries + Cities cards first on Profile (`.six`
+  stats grid, tap → `#places-view`); the Places page (`renderPlacesView`,
+  sortable, city rows fly the map there via `showPlaceOnMap`); "First time
+  in 🇯🇵 Japan" / "New city" badges in the activity detail
+  (`renderFirstsBadges`, `#d-firsts`); relic suggestion titles when the
+  activities carry no place names (`placeLabelFor`: top city, or "Norway &
+  Sweden" across two countries).
+- **Your own names count too** (user, 2026-09-25: "Lofoten is not a country
+  or city"): each country on the Places page lists the relics you made there
+  and the pins you dropped (`c.relics`, `c.pins`) as chips above its towns.
+  Named areas (national parks, island groups, ranges) are *not* built —
+  GeoNames only has them as points; revisit with OSM outlines if wanted.
+- **Other people see counts only**: `profiles.places_summary`
+  `{countries, cities}`, written by the owner's device
+  (`savePlacesSummary`), read in `Social.profiles`. Never which places.
+
 ## Design system + social layer (`ux-social-overhaul`, 2026-09-18)
 
 Full rationale lives in `docs/review-2026-09-18.md`. What future edits need
@@ -139,13 +189,13 @@ to know:
   `jsAttr()`. Friends' content is rendered now, so a miss is cross-user XSS,
   not self-XSS.
 - **Social data layer:** all social reads/writes go through the `Social`
-  object (profiles, graph, follow, feed, stories, photos, kudos, comments,
+  object (profiles, graph, follow, feed, stories, photos, likes, comments,
   notifications, suggestions, block, report). `?demo` swaps in `DemoSocial`
   (a synthetic cast of friends) via `Object.assign(Social, DemoSocial)` —
   **add any new `Social` method to `DemoSocial` too**, or `?demo` breaks.
   UI code never branches on `DEMO`. `?demo` never writes to Supabase
   (`persistMoments` / `flushDirty` short-circuit).
-- **Tables that may not exist yet** (`kudos`, `comments`, `story_public`,
+- **Tables that may not exist yet** (`activity_likes`, `comments`, `story_public`,
   `blocks` — all in `docs/supabase-social-v2.sql`): the client detects a
   missing relation with `isMissingTable(err)` and flips `_socialOff.<x>`,
   which hides that UI. Keep new social tables optional the same way until
@@ -155,9 +205,66 @@ to know:
   `buildStorySnapshotRow`, via `redactTrackForPrivacy`). A story is public iff
   it has a `story_public` row (no column on `stories`). Never expose raw
   `activities` rows to other users.
-- **Notifications** are derived (follows/kudos/comments aimed at you, newest
-  first) with a per-device "last seen" in localStorage — there is no
-  notifications table. Compare timestamps with `Date.parse`, not strings.
+- **"Likes", never "kudos"** (`growth-redesign`, 2026-09-24 — the user:
+  kudos is Strava's word). Renamed everywhere, code and database: the table
+  is `activity_likes` (was `kudos`), `Social.likes`/`setLike`, `toggleLike`,
+  `.fc-act.like`, notification kind `'like'`. A temporary `kudos`
+  security-invoker view keeps the pre-rename client working; drop it once
+  this branch is live (see `supabase/migrations/20260924120000_*`).
+- **Likes and comments work on relics too** (`relic_likes`,
+  `relic_comments`, same RLS shape: only on a shared relic, never by someone
+  the owner blocked). One code path serves both kinds of post:
+  `SOCIAL_TABLES[kind]` names each kind's tables/columns, `socialTarget(el)`
+  reads the card (`data-story` → relic, `data-key` → activity), and the
+  `Social` like/comment methods take a `kind`. Relic cards get their buttons
+  from `relicSocialButtons()` and counts from `hydrateSocialCounts(…,
+  'relic')` — call that after rendering any list of relic cards.
+  Who liked a post is shown as a **"Liked by Maya, Léa and 3 others"** line
+  (`renderLikesLine`, tap → `showLikers`); tapping the heart on your own post
+  opens the same list (user: the toast-on-own-heart wasn't intuitive).
+  Each comment has a **⋯ menu** (`commentMenu`, via the shared `openMenu`):
+  Reply (flat `@Name ` prefill, no threading table), Report
+  (`Social.report('comment', id)`), Delete (author or post owner).
+- **A relic has one Share button** (the popup, `openRelicShare`). The
+  detail panel's Sharing section is only the Private/Shared switch. Sharing a
+  link to a *private* relic first offers to share it (`rsShareLink` →
+  `setStoryVisibility`), since a link nobody can open is pointless;
+  `renderRelicShareState()` says up front which case you're in. Public-page
+  and link-preview maps use a fixed thin stroke, never `trackWidth`.
+- **Shared relic links work without an account** (`growth-redesign`,
+  2026-09-24). A signed-out visitor opening `?u=&s=` sees the relic itself
+  (`#public-relic`, `maybeShowPublicRelic()` → `renderPublicRelicPage()`,
+  called from `bootRelic()` before `showLogin()`), with a "Make your own map
+  on Relic" CTA that drops into the normal sign-up card — the pending link
+  survives, so they land on the relic once in. Data comes from the
+  **`public-relic` Supabase Edge Function** (`supabase/functions/public-relic`,
+  `verify_jwt` off), deliberately *not* an anon RLS policy: it answers only
+  for an exact (owner, relic) pair, so nobody can list or browse shared
+  relics, and it signs the snapshot's own photo paths with the service role.
+  Unshared/deleted → 404 → the old invite/login screen. Everything rendered
+  is user text from someone else: escape it. The whole app is `noindex`.
+- **Link previews: Cloudflare Pages Functions** (`functions/`, routed by
+  `_routes.json` to `/` and `/og/*` only, so static files never invoke a
+  worker). `functions/index.js` rewrites `<title>`/Open Graph tags with
+  `HTMLRewriter` for relic links (and makes `og:image` absolute for all);
+  `functions/og/relic.js` serves a 1200×630 Mapbox static map of the relic's
+  redacted polylines, fetched server-side with the site origin as `Referer`
+  for the URL-restricted token, falling back to `og-image.jpg`. Test locally
+  with `wrangler pages dev . --binding PUBLIC_RELIC_FN=<mock url>`.
+- **Schema changes live in `supabase/migrations/`** from 2026-09-24 on,
+  applied through the Supabase tooling so they're recorded. The older
+  `docs/supabase-*.sql` files are history; don't re-run them.
+- **Notifications** are derived (follows/likes/comments aimed at you, newest
+  first) — there is no notifications table. "Seen up to" is
+  `profiles.notif_seen_at` (2026-09-25; it was per-device localStorage only,
+  so reading them on the phone left the desktop badge stuck on "8"), with
+  localStorage as a per-device fallback — the later of the two wins
+  (`notifSeenAt`). `markNotificationsSeen()` stores the *newest item's own
+  timestamp*, never the device clock. Compare timestamps with `Date.parse`,
+  not strings.
+- **The relic builder shows a map** (`#sm-map-preview`,
+  `renderStoryMapPreview`): a static image of the selected tracks, debounced
+  350 ms so rapid ticking costs one Mapbox Static Images request.
 - **Deep links:** `?u=<user>` opens a profile, `&a=<activity>` / `&s=<story>`
   focuses a card. `captureDeepLink()` stores it (so it survives sign-up /
   email confirmation) and strips it from the URL; `handlePendingDeepLink()`
@@ -205,6 +312,18 @@ sidebar list both mean "this individual Moment has a written note"
   sections show an `emptyBlock()` empty state (not a hidden section) when
   there are none yet, with a "New story" CTA — the point is to nudge people
   toward making one, not to look broken.
+- **Someone else's profile uses the same layout as yours** (2026-09-25, user
+  ask): banner, overlapping photo, name/bio, Follow · Share · ⋯, the four
+  `.profile-stat` cards, and a `.profile-stories-grid` of relic cards
+  (`publicRelicGridCard`, built from `story_public` rows) — minus suggestions
+  and editing. A card opens the full relic (photos, likes, comments) in
+  `#relic-view-modal` (`openRelicView`), which is also where a relic deep
+  link / feed tap / map tap lands (`openPublicProfile(u, null, storyId)`).
+  **Both banners frame the busiest part of the map** (`densestCoverImg`):
+  ~25 km cells, most distinct tracks in a 3×3 neighbourhood wins, 5th–95th
+  percentile of those points widened to the banner aspect, explicit Mapbox
+  bbox rather than `auto` (one trip abroad used to zoom it out to empty
+  tiles). Thin fixed stroke.
 - **The map hero is clickable** (`onclick="viewProfileOnMainMap(...)"`,
   `role="button" tabindex="0"`, same plain-div-as-button pattern as
   `.profile-stat[onclick]` elsewhere in this file). **This used to open a
@@ -294,10 +413,17 @@ sidebar list both mean "this individual Moment has a written note"
   links two candidates whose nearest anchors are within 75km AND whose dates
   are within 2 days (one rest day mid-trip); groups of 2+ become a
   suggestion, titled from the most common `startPlace`/`endPlace` among the
-  group or else a date-range fallback. Clicking **Create relic** opens the
-  existing `openStoryModal()` pre-filled with the suggestion's Moments and
-  guessed title — a suggestion is never saved on one click, the user reviews
-  it first through the normal editor. **Dismiss** persists the suggestion's
+  group or else a date-range fallback. **Save relic** (`saveSuggestedRelic`,
+  `growth-redesign` 2026-09-24 — the user reversed the earlier "never save on
+  one click" rule: "save now, edit later") saves it straight away as a
+  *private* relic, building the same object `saveStory()` would (keep the two
+  literals in step), with an "Edit" action in the toast; **Edit first**
+  still opens `openStoryModal()` pre-filled. The best suggestion also sits at
+  the top of the Feed (`renderFeedSuggestion()` in `renderFeedTop`), and
+  after an import that adds new ones `nudgeRelicSuggestions()` toasts once —
+  only when the count went up (`relic_suggest_seen_count`), so routine syncs
+  don't nag. `refreshRelicSuggestionViews()` re-renders whichever screen
+  shows them. **Dismiss** persists the suggestion's
   id (stable — derived from its sorted Moment ids) in
   `relic_suggest_dismissed_v1_<uid>` so it doesn't reappear on the next
   render. Moments already inside any existing Story are excluded from
@@ -333,7 +459,13 @@ sidebar list both mean "this individual Moment has a written note"
   suggests it as one giant "trip" — caught from a live account where a
   suggestion was "38 activities on 1 Jan 2021". Excluded, not fixed —
   fixing a genuinely bad date needs a real known date/time, which is what
-  "Users can also edit a Moment's date/time" above adds.
+  "Users can also edit a Moment's date/time" above adds. **Midnight isn't the
+  only placeholder** (2026-09-25): `relic-bulk-import.html` stamps a
+  year-only KML activity as `YYYY-01-01T12:00:00Z`, and a live account was
+  offered a 38-activity relic "on 1 Jan". So any timestamp shared to the
+  second by `RELIC_SUGGEST_PLACEHOLDER_MIN` (3)+ activities is treated as a
+  placeholder (`relicSuggestPlaceholderTimes`), as is 1 Jan 12:00:00 itself —
+  except a date a person set by hand (`_dateEdited`), which is always trusted.
   **Card CSS pitfall**: the suggestion card's wrapper class is
   `.relic-suggest-card`, deliberately NOT `.suggest-card` — that name was
   already taken by the People/Discover "who to follow" card (`display:flex;
@@ -473,9 +605,14 @@ copy says Relic. Don't rename the model.
 ## The feed is relics only (`relic-glyph`, 2026-09-22)
 
 **Both tabs.** `buildFollowingFeed()` reads `story_public` and nothing else,
-with **keyset pagination on `(date_end, story_id)`** — `date_end` is a *date*,
-so a plain `.lt(date_end, cursor)` permanently skips every other relic ending
-on the same day as a page boundary. The cursor is `{d, id}`; `buildOwnFeed()` (the You tab) reads `getStories()`.
+**newest share first**, with **keyset pagination on `(shared_at, story_id)`**
+(was `date_end` until 2026-09-24 — most relics are made after the trip, so
+ordering by trip date buried every retrospective one). `shared_at` is set
+when the `story_public` row is inserted and never sent by snapshot upserts,
+so editing a shared relic doesn't bump it; un-sharing deletes the row, so
+re-sharing does. Keep the id tie-break: a plain `.lt(shared_at, cursor)`
+skips rows that share a timestamp. The cursor is `{d, id}`; `buildOwnFeed()`
+(the You tab) reads `getStories()`, newest made first.
 **A public activity is still public** — it shows on its owner's profile, in
 the Activities view and on the friends map layer, and `Social.feed()` /
 `itemFromPublicRow()` still serve those — but it is not a post. The feed is

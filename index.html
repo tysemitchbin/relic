@@ -4,6 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
 <meta name="theme-color" content="#F4F0E8">
+<meta name="robots" content="noindex">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Relic">
@@ -590,7 +591,7 @@ body { -webkit-font-smoothing: antialiased; -moz-osx-font-smoothing: grayscale; 
 #lightbox-caption { position: absolute; bottom: 24px; left: 50%; transform: translateX(-50%); font-size: 12px; color: var(--warm); letter-spacing: 0.04em; text-align: center; }
 
 /* ── PAGES (shared scaffolding for Feed / Profile / People / Settings) ── */
-#feed-view, #profile-view, #people-view, #public-profile-view, #settings-view, #activities-view, #relic-suggest-view {
+#feed-view, #profile-view, #people-view, #public-profile-view, #settings-view, #activities-view, #relic-suggest-view, #places-view {
   background: var(--bg); flex-direction: column; overflow-y: auto; overscroll-behavior: contain; -webkit-overflow-scrolling: touch;
 }
 .page-head { display: flex; align-items: flex-end; justify-content: space-between; gap: 16px; flex-wrap: wrap; margin: 4px 0 20px; }
@@ -664,17 +665,15 @@ body { -webkit-font-smoothing: antialiased; -moz-osx-font-smoothing: grayscale; 
 }
 .fc-act .ic { width: 19px; height: 19px; }
 .fc-act:hover { background: var(--paper2); color: var(--ink); }
-.fc-act.kudos.on { color: var(--accent); }
-.fc-act.kudos.on .ic { fill: currentColor; }
-.fc-act.kudos.pop .ic { animation: kudosPop .35s var(--ease); }
-@keyframes kudosPop { 0% { transform: scale(1); } 40% { transform: scale(1.35); } 100% { transform: scale(1); } }
+.fc-act.like.on { color: var(--accent); }
+.fc-act.like.on .ic { fill: currentColor; }
+.fc-act.like.pop .ic { animation: likePop .35s var(--ease); }
+@keyframes likePop { 0% { transform: scale(1); } 40% { transform: scale(1.35); } 100% { transform: scale(1); } }
 .fc-view-btn {
   display: inline-flex; align-items: center; gap: 6px; height: 36px; padding: 0 14px; border-radius: var(--r-pill);
   font: 600 13px var(--font-ui); color: var(--ink); background: var(--paper2); border: none; cursor: pointer; transition: background .15s;
 }
 .fc-view-btn:hover { background: var(--paper3); }
-.fc-kudos-line { padding: 0 18px 12px; font-size: 13px; color: var(--text-2); }
-.fc-kudos-line b { color: var(--ink); font-weight: 600; }
 .fc-comments { border-top: 1px solid var(--border); padding: 12px 18px 14px; background: var(--paper2); }
 .fc-comments[hidden] { display: none; }
 .cmt { display: flex; gap: 10px; margin-bottom: 12px; }
@@ -683,6 +682,42 @@ body { -webkit-font-smoothing: antialiased; -moz-osx-font-smoothing: grayscale; 
 .cmt-time { font-size: 12px; color: var(--text-3); margin-left: 6px; }
 .cmt-text { font-size: 14px; line-height: 1.45; color: var(--text); white-space: pre-wrap; overflow-wrap: anywhere; margin-top: 2px; }
 .cmt-del { background: none; border: none; font-size: 12px; color: var(--text-3); cursor: pointer; padding: 0; margin-left: 6px; }
+.cmt-head { display: flex; align-items: center; }
+.cmt-more { margin-left: auto; background: none; border: 0; padding: 2px 4px; border-radius: 6px; color: var(--text-3); cursor: pointer; line-height: 0; }
+.cmt-more:hover { background: var(--paper2); color: var(--ink); }
+.cmt-more .ic { width: 16px; height: 16px; }
+.fc-likes-line { display: block; width: 100%; text-align: left; padding: 0 18px 12px; font: 400 13px var(--font-ui); color: var(--text-2); background: none; border: 0; cursor: pointer; }
+.fc-likes-line b { color: var(--ink); font-weight: 600; }
+.feed-suggest { margin-bottom: 16px; }
+.feed-suggest-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; margin-bottom: 10px; }
+.feed-suggest-head b { display: block; font: 600 16px var(--font-display); color: var(--ink); }
+.feed-suggest-head span { font-size: 13px; color: var(--text-2); }
+.sm-map-preview { position: relative; aspect-ratio: 16 / 9; border-radius: var(--r-md); overflow: hidden; background: var(--paper2); border: 1px solid var(--border); }
+.sm-map-empty { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; padding: 16px; text-align: center; font-size: 13px; color: var(--text-3); }
+.profile-stats-row.six { grid-template-columns: repeat(3, 1fr); }
+.places-sort { margin: 4px 0 16px; }
+.place-country { background: var(--surface); border: 1px solid var(--border); border-radius: var(--r-md); margin-bottom: 10px; box-shadow: var(--sh-1); }
+.place-country > summary { list-style: none; display: flex; align-items: center; gap: 12px; padding: 14px 16px; cursor: pointer; }
+.place-country > summary::-webkit-details-marker { display: none; }
+.place-flag { font-size: 26px; line-height: 1; width: 32px; text-align: center; }
+.place-main { flex: 1; min-width: 0; }
+.place-name { display: block; font: 600 16px var(--font-ui); color: var(--ink); }
+.place-meta { display: block; font-size: 13px; color: var(--text-2); margin-top: 2px; }
+.place-cities { border-top: 1px solid var(--border); padding: 6px 8px 10px; }
+.place-city { display: flex; justify-content: space-between; gap: 10px; width: 100%; padding: 8px; border: 0; background: none; border-radius: var(--r-sm); cursor: pointer; text-align: left; font: 14px var(--font-ui); color: var(--ink); }
+.place-city:hover { background: var(--paper2); }
+.place-city span { color: var(--text-2); font-size: 13px; white-space: nowrap; }
+.place-own { display: flex; flex-wrap: wrap; gap: 6px; padding: 10px 16px; border-top: 1px solid var(--border); }
+.place-chip { display: inline-flex; align-items: center; gap: 6px; cursor: pointer; }
+.place-chip .ic { width: 14px; height: 14px; }
+.places-credit { margin: 18px 0 8px; font-size: 12px; color: var(--text-3); }
+.places-credit a { color: inherit; }
+.detail-firsts { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 6px; }
+.detail-firsts[hidden] { display: none; }
+.first-badge { display: inline-flex; align-items: center; gap: 6px; padding: 4px 10px; border-radius: var(--r-pill); background: var(--accent-soft); color: var(--ink); font: 600 12px var(--font-ui); }
+@media (max-width: 768px) { .profile-stats-row.six { grid-template-columns: 1fr 1fr; } }
+.rs-state { display: flex; gap: 8px; align-items: center; font-size: 13px; color: var(--text-2); margin: 4px 0 12px; }
+.rs-state .ic { width: 15px; height: 15px; flex: none; }
 .cmt-del:hover { color: var(--danger); }
 .cmt-form { display: flex; gap: 8px; align-items: center; }
 .cmt-input {
@@ -952,6 +987,16 @@ body { -webkit-font-smoothing: antialiased; -moz-osx-font-smoothing: grayscale; 
 .pp-header { display: flex; gap: 22px; align-items: center; padding: 24px; margin-bottom: 16px; text-align: left; border-bottom: none; }
 .pp-avatar { width: 104px; height: 104px; font-size: 38px; margin: 0; border: none; }
 .pp-main { flex: 1; min-width: 0; }
+#pp-avatar .people-avatar-fallback, #pp-avatar > span { font-size: 40px; font-weight: 600; }
+.pp-name .chip { font-family: var(--font-ui); }
+/* The name is text here, not your profile's tall input, so keep it clear of
+   the banner the photo overlaps (desktop only — mobile stacks the hero). */
+@media (min-width: 769px) { #public-profile-view .profile-info { padding-top: 62px; } }
+.profile-actions .follow-btn { height: 42px; padding: 0 20px; font-size: 14px; }
+.relic-view-modal { max-width: 640px; width: calc(100% - 32px); max-height: calc(100% - 40px); overflow-y: auto; padding: 0; }
+.relic-view-modal .feed-card { margin: 0; border: 0; box-shadow: none; }
+.relic-view-modal .fc-view-btn { display: none; }
+.relic-view-modal .modal-actions { position: sticky; bottom: 0; background: var(--surface); padding: 12px 16px; margin: 0; border-top: 1px solid var(--border); }
 .pp-name { font: 600 30px/1.15 var(--font-display); letter-spacing: -0.02em; color: var(--ink); margin-bottom: 4px; display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
 .pp-bio { font-size: 15px; color: var(--text-2); max-width: 520px; margin: 0 0 14px; line-height: 1.5; }
 .pp-stats-row { display: flex; gap: 22px; margin-bottom: 16px; flex-wrap: wrap; }
@@ -987,7 +1032,7 @@ body { -webkit-font-smoothing: antialiased; -moz-osx-font-smoothing: grayscale; 
 .notif .av { margin-top: 2px; }
 .notif-badge { position: absolute; left: 44px; top: 38px; width: 20px; height: 20px; border-radius: 50%; display: flex; align-items: center; justify-content: center; color: #fff; border: 2px solid var(--surface); }
 .notif-badge .ic { width: 11px; height: 11px; stroke-width: 2.6; }
-.notif-badge.follow { background: #2563eb; } .notif-badge.kudos { background: var(--accent); } .notif-badge.comment { background: var(--success); }
+.notif-badge.follow { background: #2563eb; } .notif-badge.like { background: var(--accent); } .notif-badge.comment { background: var(--success); }
 .notif-text { flex: 1; min-width: 0; font-size: 14px; line-height: 1.45; color: var(--text); }
 .notif-text b { font-weight: 600; color: var(--ink); }
 .notif-text q { color: var(--text-2); quotes: '“' '”'; }
@@ -1519,6 +1564,33 @@ textarea.modal-input { font: 400 15px/1.5 var(--font-ui) !important; }
 /* ── LOGIN ──
    Split layout on desktop: brand/value panel (dark, with a drawn map) on the left,
    the form card on the right. Stacks on mobile. */
+/* ── Signed-out relic page (a shared link opened without an account) ── */
+#public-relic { position: fixed; inset: 0; z-index: 950; overflow-y: auto; background: var(--bg); -webkit-overflow-scrolling: touch; }
+#public-relic[hidden] { display: none; }
+.pr-top { position: sticky; top: 0; z-index: 2; display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: calc(10px + env(safe-area-inset-top)) 16px 10px; background: color-mix(in srgb, var(--bg) 92%, transparent); backdrop-filter: blur(8px); border-bottom: 1px solid var(--border); }
+.pr-brand { display: flex; align-items: center; gap: 8px; font: 600 20px var(--font-display); color: var(--ink); }
+.pr-brand img { width: 28px; height: 28px; border-radius: 7px; }
+.pr-wrap { max-width: 640px; margin: 0 auto; padding: 20px 16px calc(40px + env(safe-area-inset-bottom)); }
+.pr-card { background: var(--surface); border: 1px solid var(--border); border-radius: var(--r-lg); box-shadow: var(--sh-1); overflow: hidden; }
+.pr-author { display: flex; align-items: center; gap: 12px; padding: 16px 18px 0; }
+.pr-author b { display: block; font: 600 15px var(--font-ui); color: var(--ink); }
+.pr-author span { font-size: 13px; color: var(--text-2); }
+.pr-glyph { display: flex; justify-content: center; padding: 18px 18px 6px; }
+.pr-glyph svg { width: min(220px, 60vw); height: auto; }
+.pr-title { font: 600 28px/1.15 var(--font-display); color: var(--ink); padding: 6px 18px 0; text-align: center; }
+.pr-dates { text-align: center; color: var(--text-2); font-size: 14px; padding: 6px 18px 0; }
+.pr-note { padding: 14px 18px 0; font-size: 15px; line-height: 1.55; color: var(--ink); white-space: pre-wrap; }
+.pr-map { margin: 16px 18px 0; border-radius: var(--r-md); overflow: hidden; background: var(--paper2); }
+.pr-map { aspect-ratio: 600 / 340; }
+.pr-map .static-map { position: static; display: block; width: 100%; height: 100%; object-fit: cover; }
+.pr-reactions { display: flex; gap: 16px; padding: 12px 18px 16px; color: var(--text-2); font-size: 14px; align-items: center; }
+.pr-reactions .ic { width: 16px; height: 16px; vertical-align: -3px; margin-right: 4px; }
+.pr-cta { margin-top: 18px; padding: 22px 20px; border-radius: var(--r-lg); background: var(--ink); color: #fff; text-align: center; }
+.pr-cta h2 { font: 600 22px/1.2 var(--font-display); margin: 0 0 6px; }
+.pr-cta p { margin: 0 0 16px; font-size: 14px; line-height: 1.5; opacity: .85; }
+.pr-cta .btn-primary { width: 100%; justify-content: center; }
+.pr-cta .pr-signin { display: inline-block; margin-top: 12px; color: #fff; opacity: .85; font-size: 14px; background: none; border: 0; text-decoration: underline; cursor: pointer; }
+.pr-missing { text-align: center; padding: 60px 20px; }
 #login {
   position: fixed; inset: 0; background: var(--bg); z-index: 10000;
   display: none; align-items: stretch; justify-content: stretch; overflow-y: auto;
@@ -1793,6 +1865,10 @@ textarea.modal-input { font: 400 15px/1.5 var(--font-ui) !important; }
   <symbol id="i-book" viewBox="0 0 24 24"><path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"/><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"/></symbol>
 </svg>
 
+<!-- Signed-out relic page: a shared relic link opened without an account
+     (renderPublicRelicPage). Everything inside is built from the public-relic
+     edge function's response, never from the signed-in app. -->
+<div id="public-relic" hidden></div>
 <!-- LOGIN -->
 <div id="login">
   <div class="login-brand">
@@ -1999,6 +2075,7 @@ textarea.modal-input { font: 400 15px/1.5 var(--font-ui) !important; }
             <span id="d-date-text"></span>
             <svg class="ic detail-date-ic" id="d-date-ic"><use href="#i-pen"/></svg>
           </button>
+          <div class="detail-firsts" id="d-firsts" hidden></div>
         </div>
         <div class="detail-body" id="detail-body">
           <div class="detail-stats-grid" id="d-stats"></div>
@@ -2153,6 +2230,21 @@ textarea.modal-input { font: 400 15px/1.5 var(--font-ui) !important; }
       </div>
     </div>
 
+    <!-- PLACES VIEW: every country and city you've been, from your activities and pins -->
+    <div class="view" id="places-view">
+      <div class="profile-wrap">
+        <button class="pp-back" onclick="switchView('profile')"><svg class="ic"><use href="#i-chevron-left"/></svg>Back</button>
+        <div class="page-head"><div><h1 class="page-title">Places</h1><div class="page-sub" id="places-sub">Working out where you've been…</div></div></div>
+        <div class="seg places-sort" id="places-sort">
+          <button data-s="first" class="active" onclick="setPlacesSort('first')">First visited</button>
+          <button data-s="most" onclick="setPlacesSort('most')">Most visited</button>
+          <button data-s="az" onclick="setPlacesSort('az')">A–Z</button>
+        </div>
+        <div id="places-list"></div>
+        <div class="places-credit">Place names: <a href="https://www.geonames.org" target="_blank" rel="noopener">GeoNames</a> (CC BY 4.0). Borders: Natural Earth.</div>
+      </div>
+    </div>
+
     <!-- PROFILE VIEW (your own) -->
     <div class="view" id="profile-view">
       <div class="profile-wrap">
@@ -2281,7 +2373,7 @@ textarea.modal-input { font: 400 15px/1.5 var(--font-ui) !important; }
 
         <div class="strava-section" id="blocked-section" hidden>
           <div class="strava-title">Blocked accounts</div>
-          <div class="strava-state" style="margin-bottom:8px">They can't follow you, give kudos or comment on your activities.</div>
+          <div class="strava-state" style="margin-bottom:8px">They can't follow you, like or comment on anything you share.</div>
           <div class="people-list compact" id="blocked-list"></div>
         </div>
 
@@ -2387,25 +2479,29 @@ textarea.modal-input { font: 400 15px/1.5 var(--font-ui) !important; }
     <div class="view" id="public-profile-view">
       <div class="profile-wrap">
         <button class="pp-back" onclick="closePublicProfile(true)"><svg class="ic"><use href="#i-chevron-left"/></svg>Back</button>
-        <div class="card pp-header">
-          <div class="people-avatar pp-avatar" id="pp-avatar"></div>
-          <div class="pp-main">
-            <div class="pp-name"><span id="pp-name"></span><span class="chip accent" id="pp-follows-you" hidden>Follows you</span></div>
-            <div class="pp-bio" id="pp-bio"></div>
-            <div class="pp-stats-row" id="pp-stats-row"></div>
-            <div class="pp-btns">
-              <button class="follow-btn" id="pp-follow-btn" onclick="togglePublicProfileFollow()"></button>
-              <button class="btn-ghost btn-sm" style="height:40px" onclick="sharePublicProfile()"><svg class="ic"><use href="#i-share"/></svg>Share</button>
-              <button class="icon-btn" style="border:1px solid var(--border)" onclick="openProfileMoreMenu(event)" aria-label="More"><svg class="ic"><use href="#i-more"/></svg></button>
-            </div>
-          </div>
-        </div>
+        <!-- Same layout as your own #profile-view (banner, photo, name, actions,
+             stat cards, relic grid) minus suggestions and editing. -->
         <div class="profile-cover-wrap" id="pp-cover-wrap" onclick="viewProfileOnMainMap(ppViewingUserId)" onkeydown="if(event.key==='Enter')viewProfileOnMainMap(ppViewingUserId)" role="button" tabindex="0" aria-label="View full map and every public activity">
           <div class="profile-cover" id="pp-cover"></div>
           <div class="cover-hint"><svg class="ic"><use href="#i-map"/></svg>View full map</div>
         </div>
-        <div class="section-title" style="margin-top:6px"><h2>Relics</h2></div>
-        <div class="pp-body" id="pp-body"></div>
+        <div class="profile-hero">
+          <div class="profile-photo-wrap" style="cursor:default"><div class="profile-photo" id="pp-avatar"></div></div>
+          <div class="profile-info">
+            <div class="pp-name"><span id="pp-name"></span><span class="chip accent" id="pp-follows-you" hidden>Follows you</span></div>
+            <div class="pp-bio" id="pp-bio"></div>
+          </div>
+        </div>
+        <div class="profile-actions">
+          <button class="follow-btn" id="pp-follow-btn" onclick="togglePublicProfileFollow()"></button>
+          <button class="btn-ghost" onclick="sharePublicProfile()"><svg class="ic"><use href="#i-share"/></svg>Share</button>
+          <button class="btn-ghost" onclick="openProfileMoreMenu(event)" aria-label="More"><svg class="ic"><use href="#i-more"/></svg></button>
+        </div>
+        <div class="profile-stats-row" id="pp-stats-row"></div>
+        <div class="profile-stories-section">
+          <div class="profile-stories-header"><div class="profile-stories-title">Relics</div></div>
+          <div class="profile-stories-grid" id="pp-body"></div>
+        </div>
       </div>
     </div>
   </div>
@@ -2583,10 +2679,20 @@ textarea.modal-input { font: 400 15px/1.5 var(--font-ui) !important; }
 <!-- STORY MODAL -->
 <input type="file" id="relic-photo-input" accept="image/*" multiple hidden onchange="handleRelicPhotoUpload(this)">
 
+<div class="modal-overlay" id="relic-view-modal" onclick="if(event.target===this)closeRelicView()">
+  <div class="modal relic-view-modal">
+    <div id="relic-view-body"></div>
+    <div class="modal-actions">
+      <button class="btn-ghost" onclick="closeRelicView()">Close</button>
+      <button class="btn-primary" onclick="closeRelicView();viewProfileOnMainMap(ppViewingUserId)"><svg class="ic"><use href="#i-map"/></svg>See on map</button>
+    </div>
+  </div>
+</div>
 <div class="modal-overlay" id="relic-share-modal" onclick="if(event.target===this)closeRelicShare()">
   <div class="modal">
     <div class="modal-title">Share relic</div>
     <div class="modal-sub" id="rs-sub"></div>
+    <div class="rs-state" id="rs-state"></div>
     <div class="rs-preview" id="rs-preview"></div>
     <div class="sm-label">How it looks</div>
     <div id="rs-controls"></div>
@@ -2594,7 +2700,7 @@ textarea.modal-input { font: 400 15px/1.5 var(--font-ui) !important; }
     <div class="rs-targets">
       <button class="btn-ghost" onclick="rsSaveGlyph()"><svg class="ic"><use href="#i-image"/></svg>Save glyph as image</button>
       <button class="btn-ghost" onclick="rsShareCard()"><svg class="ic"><use href="#i-image"/></svg>Share as card</button>
-      <button class="btn-ghost" onclick="rsShareLink()"><svg class="ic"><use href="#i-share"/></svg>Share a link</button>
+      <button class="btn-ghost" id="rs-link-btn" onclick="rsShareLink()"><svg class="ic"><use href="#i-share"/></svg>Share a link</button>
     </div>
     <div class="modal-actions"><button class="btn-ghost" onclick="closeRelicShare()">Cancel</button></div>
   </div>
@@ -2625,6 +2731,10 @@ textarea.modal-input { font: 400 15px/1.5 var(--font-ui) !important; }
       </div>
       <div class="story-modal-right">
         <div class="sm-builder">
+          <div>
+            <div class="sm-label">Map</div>
+            <div class="sm-map-preview" id="sm-map-preview"></div>
+          </div>
           <div>
             <div class="sm-label">Title</div>
             <input class="sm-title-input" type="text" id="sm-title" placeholder="Name your relic..." oninput="updateStoryPreview()">
@@ -2861,6 +2971,42 @@ if (location.hostname !== 'localhost') {
     person_profiles: 'identified_only',
     opt_out_capturing_by_default: true, // ask first -- see showAnalyticsConsent()
   });
+}
+// ── Product analytics: every funnel event goes through track() ──
+// Nothing leaves the device before the consent banner is answered: events
+// fired while undecided wait in localStorage and are sent with their original
+// timestamps only on opt-in (flushAnalyticsQueue); opting out drops them.
+// The event list, and the question each event answers, is docs/analytics.md —
+// add any new event there too.
+const ANALYTICS_QUEUE_KEY = 'relic_analytics_queue_v1';
+function track(event, props) {
+  if (DEMO || location.hostname === 'localhost') return;
+  try {
+    if (posthog.has_opted_out_capturing()) return;
+    if (posthog.has_opted_in_capturing()) { posthog.capture(event, props || {}); return; }
+    const q = JSON.parse(localStorage.getItem(ANALYTICS_QUEUE_KEY) || '[]');
+    if (q.length < 100) q.push({ e: event, p: props || {}, t: Date.now() });
+    localStorage.setItem(ANALYTICS_QUEUE_KEY, JSON.stringify(q));
+  } catch (e) {}
+}
+function flushAnalyticsQueue(send) {
+  let q = [];
+  try { q = JSON.parse(localStorage.getItem(ANALYTICS_QUEUE_KEY) || '[]'); localStorage.removeItem(ANALYTICS_QUEUE_KEY); } catch (e) {}
+  if (send) q.forEach(x => { try { posthog.capture(x.e, x.p, { timestamp: new Date(x.t) }); } catch (e) {} });
+}
+// Once per boot, after the archive has loaded: the retention signal, plus
+// person properties so any funnel can be split by how set-up an account is.
+function trackAppOpened() {
+  const mems = getMoments(), stories = getStories();
+  const props = {
+    activities: mems.length,
+    pins: getPins().length,
+    relics: stories.length,
+    relics_shared: stories.filter(s => s.isPublic).length,
+    has_strava: mems.some(m => m.stravaId),
+  };
+  track('app_opened', props);
+  try { if (posthog.has_opted_in_capturing()) posthog.setPersonProperties(props); } catch (e) {}
 }
 const SIGNED_URL_TTL = 86400; // 24h — re-signed on every page load
 
@@ -3567,8 +3713,10 @@ function initMap() {
     if (!fromCache) { frameArchiveOnLoad({ animate: true }); revealApp(); }
     else if (map) map.resize();
 
+    trackAppOpened();
     // Returned from a Strava connect? Run the first-import reveal on the map.
     if (new URLSearchParams(location.search).get('strava') === 'connected') {
+      track('strava_connected');
       history.replaceState(null, '', location.pathname);
       startFirstConnectReveal();
     } else {
@@ -4639,6 +4787,7 @@ function showDetail(memId, back) {
   document.getElementById('d-name-input').oninput=onNameEdit;
   document.getElementById('d-date-text').textContent=mem.date?new Date(mem.date).toLocaleDateString('en-GB',{weekday:'long',day:'numeric',month:'long',year:'numeric'}):'—';
   document.getElementById('d-date-ic').hidden = false;
+  renderFirstsBadges(mem);
   const hasTrack = !!(mem._polyline || (Array.isArray(mem.coords)&&mem.coords.length>1));
   document.getElementById('d-stats').innerHTML=[
     {val:mem.distance?fmtDist(mem.distance):'—',label:'Distance'},
@@ -4766,6 +4915,7 @@ function showStoryDetail(storyId) {
   // A Relic's date range is derived from its Moments, not stored on it
   // directly — nothing here to edit.
   document.getElementById('d-date-ic').hidden = true;
+  document.getElementById('d-firsts').hidden = true;
 
   // Stats
   document.getElementById('d-stats').innerHTML = [
@@ -5319,6 +5469,7 @@ async function savePin() {
   updateEmptyState();
   const result = await persistMoments([entry]);
   if (result.ok) {
+    track('pin_added', { category: entry.pinCategory || null });
     document.getElementById('pin-status').textContent = 'Pin saved.';
     setTimeout(closePinModal, 700);
   } else {
@@ -5378,6 +5529,7 @@ async function saveManualEntry() {
   initMapLayers(); applyFilters();
   const result = await persistMoments([entry]);
   if (result.ok) {
+    track('activity_added', { method: 'manual', type: getGroup(type) });
     statusEl.textContent = 'Saved.';
     setTimeout(closeManualEntryModal, 700);
     showDetail(id);
@@ -5729,6 +5881,8 @@ async function saveParsedRoute() {
     if (error) { statusEl.textContent = 'Legs saved, but grouping them into a Relic failed: ' + error.message; btn.disabled = false; return; }
   }
   statusEl.textContent = `Saved ${legs.length} leg${legs.length===1?'':'s'}.`;
+  track('activity_added', { method: 'describe', type: getGroup(legs[0].type), legs: legs.length });
+  if (storyId) track('relic_created', { source: 'describe', activities: legs.length });
   _pendingParsedRoute = null;
   setTimeout(() => { closeRoutePreviewMap(); closeNLParserModal(); }, 900);
   if (legs[0].startLat != null) map.flyTo({ center: [legs[0].startLng, legs[0].startLat], zoom: 6, duration: 1000 });
@@ -5911,6 +6065,7 @@ async function finishDrawRoute() {
     toast('Save failed: ' + (result.error || 'unknown error'), { error: true });
     return;
   }
+  track('activity_added', { method: 'draw', type: getGroup(entry.type) });
   showDetail(id); flyToTrack(entry);
 }
 
@@ -6281,25 +6436,30 @@ document.addEventListener('click', e => {
 // ── Share links: ?u=<user> (profile) and ?u=<user>&a=<activity> ──
 function profileLink(userId) { return location.origin + location.pathname + '?u=' + encodeURIComponent(userId); }
 function activityLink(userId, activityId) { return profileLink(userId) + '&a=' + encodeURIComponent(activityId); }
-async function shareLink(url, title, text) {
-  // Native share sheet on phones; clipboard everywhere else.
+async function shareLink(url, title, text, kind) {
+  // Native share sheet on phones; clipboard everywhere else. `kind` is only
+  // for analytics: own_profile / profile / activity / relic.
   try {
-    if (navigator.share && matchMedia('(pointer: coarse)').matches) { await navigator.share({ title, text, url }); return; }
+    if (navigator.share && matchMedia('(pointer: coarse)').matches) {
+      await navigator.share({ title, text, url });
+      track('link_shared', { kind: kind || null, method: 'native' });
+      return;
+    }
   } catch (e) { if (e && e.name === 'AbortError') return; }
-  try { await navigator.clipboard.writeText(url); toast('Link copied to clipboard', { icon: 'check' }); }
+  try { await navigator.clipboard.writeText(url); toast('Link copied to clipboard', { icon: 'check' }); track('link_shared', { kind: kind || null, method: 'clipboard' }); }
   catch (e) { window.prompt('Copy this link:', url); }
 }
 function shareMyProfile() {
   if (!currentUser) return;
   _lsSet('relic_invited', '1');
-  shareLink(profileLink(currentUser.id), 'My map on Relic', 'Follow my map on Relic' + (_profile.name ? ' — ' + _profile.name : ''));
+  shareLink(profileLink(currentUser.id), 'My map on Relic', 'Follow my map on Relic' + (_profile.name ? ' — ' + _profile.name : ''), 'own_profile');
   const nPublic = getMoments().filter(m => m.isPublic).length;
   if (!nPublic) setTimeout(() => toast('Tip: your activities are all private, so friends will see an empty profile.', {
     duration: 7000, action: { label: 'Sharing settings', fn: () => switchView('settings') },
   }), 900);
 }
 function shareActivity(ownerId, activityId, name) {
-  shareLink(activityLink(ownerId, activityId), name || 'An activity on Relic', (name || 'Take a look') + ' — on Relic');
+  shareLink(activityLink(ownerId, activityId), name || 'An activity on Relic', (name || 'Take a look') + ' — on Relic', 'activity');
 }
 
 // ════════════════════════════════════════
@@ -6310,7 +6470,14 @@ function shareActivity(ownerId, activityId, name) {
 // branches on DEMO. Activity keys are `${ownerId}/${activityId}`.
 let myFollowingIds = new Set(), myFollowerIds = new Set(), myBlockedIds = new Set();
 const _avatarCache = {};                        // storage path → signed URL
-const _socialOff = { kudos: false, comments: false, stories: false, blocks: false }; // tables not migrated yet → hide the UI
+const _socialOff = { likes: false, comments: false, relicSocial: false, stories: false, blocks: false }; // tables not migrated yet → hide the UI
+// Likes and comments exist for two kinds of post, each with its own table
+// pair. Either way a post's key is socialKey(ownerId, postId); `off` names the
+// _socialOff flag that hides that kind's UI when its table is missing.
+const SOCIAL_TABLES = {
+  activity: { likes: 'activity_likes', comments: 'comments',       owner: 'activity_user_id', id: 'activity_id', likesOff: 'likes',       commentsOff: 'comments' },
+  relic:    { likes: 'relic_likes',    comments: 'relic_comments', owner: 'story_user_id',    id: 'story_id',    likesOff: 'relicSocial', commentsOff: 'relicSocial' },
+};
 function isMissingTable(err) {
   const m = String((err && err.message) || '') + ' ' + String((err && err.code) || '');
   return /42P01|PGRST205|does not exist|Could not find the table/i.test(m);
@@ -6362,7 +6529,7 @@ const Social = {
   async profiles(ids) {
     ids = [...new Set((ids || []).filter(Boolean))];
     if (!ids.length) return [];
-    const { data, error } = await sb.from('profiles').select('id,name,bio,avatar_path').in('id', ids);
+    const { data, error } = await sb.from('profiles').select('id,name,bio,avatar_path,places_summary').in('id', ids);
     if (error) throw error;
     await signAvatarUrls((data || []).map(p => p.avatar_path));
     return (data || []).map(p => ({ ...p, avatarUrl: p.avatar_path ? (_avatarCache[p.avatar_path] || null) : null }));
@@ -6408,16 +6575,18 @@ const Social = {
   // ends on the same day as a page boundary.
   async stories(authorIds, limit, cursor) {
     if (_socialOff.stories || !authorIds.length) return [];
+    // Newest *share* first: most relics are made long after the trip, so
+    // ordering by the trip's own dates buried every retrospective one.
     let q = sb.from('story_public').select('*').in('user_id', authorIds)
-      .order('date_end', { ascending: false, nullsFirst: false })
+      .order('shared_at', { ascending: false })
       .order('story_id', { ascending: false })
       .limit(limit || 20);
     if (cursor && cursor.d) {
-      // Ids go into a PostgREST filter string, so only take the compound
-      // branch when the id can't break out of it.
-      q = /^[\w.-]+$/.test(cursor.id || '')
-        ? q.or(`date_end.lt.${cursor.d},and(date_end.eq.${cursor.d},story_id.lt.${cursor.id})`)
-        : q.lt('date_end', cursor.d);
+      // Values go into a PostgREST filter string, so only take the compound
+      // branch when neither can break out of it (the timestamp is quoted).
+      q = /^[\w.-]+$/.test(cursor.id || '') && /^[\d\-T:.+Z ]+$/.test(cursor.d)
+        ? q.or(`shared_at.lt."${cursor.d}",and(shared_at.eq."${cursor.d}",story_id.lt.${cursor.id})`)
+        : q.lt('shared_at', cursor.d);
     }
     const { data, error } = await q;
     if (error) { if (isMissingTable(error)) _socialOff.stories = true; else console.warn('story feed failed', error); return []; }
@@ -6447,69 +6616,79 @@ const Social = {
     data.forEach(p => { const u = byPath[p.storage_path]; if (u) (out[socialKey(p.user_id, p.activity_id)] ||= [])[p.is_cover ? 'unshift' : 'push'](u); });
     return out;
   },
-  // Map key → { count, mine }
-  async kudos(keys) {
-    const out = new Map();
-    if (_socialOff.kudos || !keys.length) return out;
+  // Map key → { count, mine, users }. kind: 'activity' | 'relic'.
+  async likes(keys, kind = 'activity') {
+    const t = SOCIAL_TABLES[kind], out = new Map();
+    if (_socialOff[t.likesOff] || !keys.length) return out;
     const pairs = keys.map(splitKey);
-    const { data, error } = await sb.from('kudos').select('activity_user_id,activity_id,user_id')
-      .in('activity_user_id', [...new Set(pairs.map(p => p[0]))]).in('activity_id', [...new Set(pairs.map(p => p[1]))]);
-    if (error) { if (isMissingTable(error)) _socialOff.kudos = true; else console.warn('kudos load failed', error); return out; }
+    const { data, error } = await sb.from(t.likes).select(`${t.owner},${t.id},user_id`)
+      .in(t.owner, [...new Set(pairs.map(p => p[0]))]).in(t.id, [...new Set(pairs.map(p => p[1]))]);
+    if (error) { if (isMissingTable(error)) _socialOff[t.likesOff] = true; else console.warn('likes load failed', error); return out; }
     const want = new Set(keys);
     (data || []).forEach(r => {
-      const k = socialKey(r.activity_user_id, r.activity_id); if (!want.has(k)) return;
+      const k = socialKey(r[t.owner], r[t.id]); if (!want.has(k)) return;
       const v = out.get(k) || { count: 0, mine: false, users: [] };
       v.count++; v.users.push(r.user_id); if (r.user_id === currentUser.id) v.mine = true;
       out.set(k, v);
     });
     return out;
   },
-  async setKudos(ownerId, activityId, on) {
+  async setLike(kind, ownerId, postId, on) {
+    const t = SOCIAL_TABLES[kind];
     const q = on
-      ? sb.from('kudos').insert({ activity_user_id: ownerId, activity_id: activityId, user_id: currentUser.id })
-      : sb.from('kudos').delete().eq('activity_user_id', ownerId).eq('activity_id', activityId).eq('user_id', currentUser.id);
+      ? sb.from(t.likes).insert({ [t.owner]: ownerId, [t.id]: postId, user_id: currentUser.id })
+      : sb.from(t.likes).delete().eq(t.owner, ownerId).eq(t.id, postId).eq('user_id', currentUser.id);
     const { error } = await q;
     if (error && !(on && error.code === '23505')) throw error;
   },
-  async commentCounts(keys) {
-    const out = new Map();
-    if (_socialOff.comments || !keys.length) return out;
+  async commentCounts(keys, kind = 'activity') {
+    const t = SOCIAL_TABLES[kind], out = new Map();
+    if (_socialOff[t.commentsOff] || !keys.length) return out;
     const pairs = keys.map(splitKey);
-    const { data, error } = await sb.from('comments').select('activity_user_id,activity_id')
-      .in('activity_user_id', [...new Set(pairs.map(p => p[0]))]).in('activity_id', [...new Set(pairs.map(p => p[1]))]);
-    if (error) { if (isMissingTable(error)) _socialOff.comments = true; else console.warn('comment count failed', error); return out; }
+    const { data, error } = await sb.from(t.comments).select(`${t.owner},${t.id}`)
+      .in(t.owner, [...new Set(pairs.map(p => p[0]))]).in(t.id, [...new Set(pairs.map(p => p[1]))]);
+    if (error) { if (isMissingTable(error)) _socialOff[t.commentsOff] = true; else console.warn('comment count failed', error); return out; }
     const want = new Set(keys);
-    (data || []).forEach(r => { const k = socialKey(r.activity_user_id, r.activity_id); if (want.has(k)) out.set(k, (out.get(k) || 0) + 1); });
+    (data || []).forEach(r => { const k = socialKey(r[t.owner], r[t.id]); if (want.has(k)) out.set(k, (out.get(k) || 0) + 1); });
     return out;
   },
-  async comments(ownerId, activityId) {
-    const { data, error } = await sb.from('comments').select('*').eq('activity_user_id', ownerId).eq('activity_id', activityId).order('created_at');
+  async comments(kind, ownerId, postId) {
+    const t = SOCIAL_TABLES[kind];
+    const { data, error } = await sb.from(t.comments).select('*').eq(t.owner, ownerId).eq(t.id, postId).order('created_at');
     if (error) throw error;
     return data || [];
   },
-  async addComment(ownerId, activityId, body) {
-    const { data, error } = await sb.from('comments').insert({ activity_user_id: ownerId, activity_id: activityId, user_id: currentUser.id, body }).select().single();
+  async addComment(kind, ownerId, postId, body) {
+    const t = SOCIAL_TABLES[kind];
+    const { data, error } = await sb.from(t.comments).insert({ [t.owner]: ownerId, [t.id]: postId, user_id: currentUser.id, body }).select().single();
     if (error) throw error;
     return data;
   },
-  async deleteComment(id) {
-    const { error } = await sb.from('comments').delete().eq('id', id);
+  async deleteComment(kind, id) {
+    const { error } = await sb.from(SOCIAL_TABLES[kind].comments).delete().eq('id', id);
     if (error) throw error;
   },
-  // Derived inbox: new followers, kudos and comments on your activities.
+  // Derived inbox: new followers, and likes and comments on what you've shared.
   async notifications() {
     const me = currentUser.id, none = Promise.resolve({ data: [] });
-    const [f, k, c] = await Promise.all([
+    const mine = (table, owner, cols, off) => _socialOff[off] ? none
+      : sb.from(table).select(cols).eq(owner, me).neq('user_id', me).order('created_at', { ascending: false }).limit(40);
+    const [f, al, ac, rl, rc] = await Promise.all([
       sb.from('follows').select('follower_id,created_at').eq('followee_id', me).order('created_at', { ascending: false }).limit(40),
-      _socialOff.kudos ? none : sb.from('kudos').select('user_id,activity_id,created_at').eq('activity_user_id', me).neq('user_id', me).order('created_at', { ascending: false }).limit(40),
-      _socialOff.comments ? none : sb.from('comments').select('id,user_id,activity_id,body,created_at').eq('activity_user_id', me).neq('user_id', me).order('created_at', { ascending: false }).limit(40),
+      mine('activity_likes', 'activity_user_id', 'user_id,activity_id,created_at', 'likes'),
+      mine('comments', 'activity_user_id', 'id,user_id,activity_id,body,created_at', 'comments'),
+      mine('relic_likes', 'story_user_id', 'user_id,story_id,created_at', 'relicSocial'),
+      mine('relic_comments', 'story_user_id', 'id,user_id,story_id,body,created_at', 'relicSocial'),
     ]);
-    if (k.error && isMissingTable(k.error)) _socialOff.kudos = true;
-    if (c.error && isMissingTable(c.error)) _socialOff.comments = true;
+    if (al.error && isMissingTable(al.error)) _socialOff.likes = true;
+    if (ac.error && isMissingTable(ac.error)) _socialOff.comments = true;
+    if ((rl.error && isMissingTable(rl.error)) || (rc.error && isMissingTable(rc.error))) _socialOff.relicSocial = true;
     const out = [];
     (f.data || []).forEach(r => out.push({ kind: 'follow', actor: r.follower_id, at: r.created_at }));
-    (k.data || []).forEach(r => out.push({ kind: 'kudos', actor: r.user_id, at: r.created_at, activityId: r.activity_id }));
-    (c.data || []).forEach(r => out.push({ kind: 'comment', actor: r.user_id, at: r.created_at, activityId: r.activity_id, body: r.body }));
+    (al.data || []).forEach(r => out.push({ kind: 'like', actor: r.user_id, at: r.created_at, activityId: r.activity_id }));
+    (ac.data || []).forEach(r => out.push({ kind: 'comment', actor: r.user_id, at: r.created_at, activityId: r.activity_id, body: r.body }));
+    (rl.data || []).forEach(r => out.push({ kind: 'like', actor: r.user_id, at: r.created_at, storyId: r.story_id }));
+    (rc.data || []).forEach(r => out.push({ kind: 'comment', actor: r.user_id, at: r.created_at, storyId: r.story_id, body: r.body }));
     return out.sort((a, b) => Date.parse(b.at) - Date.parse(a.at)).slice(0, 60);
   },
   // People you may know: followers you don't follow back, friends of friends,
@@ -6608,10 +6787,10 @@ const DemoSocial = (() => {
     following: new Set(['u_ines', 'u_kai', 'u_maya']),
     followers: new Set(['u_ines', 'u_tomas', 'u_sam']),
     graph: { u_ines: ['u_lea', 'u_sam', 'u_kai'], u_kai: ['u_lea', 'u_noor'], u_maya: ['u_lea'] },
-    kudos: new Map(), comments: new Map(), cid: 1, blocked: new Set(),
+    likes: { activity: new Map(), relic: new Map() }, comments: { activity: new Map(), relic: new Map() }, cid: 1, blocked: new Set(),
   };
-  const give = (owner, aid, uid, ago) => { const k = socialKey(owner, aid); (state.kudos.get(k) || state.kudos.set(k, []).get(k)).push({ user_id: uid, at: new Date(now - ago).toISOString() }); };
-  const say = (owner, aid, uid, body, ago) => { const k = socialKey(owner, aid); (state.comments.get(k) || state.comments.set(k, []).get(k)).push({ id: 'c' + state.cid++, activity_user_id: owner, activity_id: aid, user_id: uid, body, created_at: new Date(now - ago).toISOString() }); };
+  const give = (owner, aid, uid, ago, kind = 'activity') => { const m = state.likes[kind], k = socialKey(owner, aid); (m.get(k) || m.set(k, []).get(k)).push({ user_id: uid, at: new Date(now - ago).toISOString() }); };
+  const say = (owner, aid, uid, body, ago, kind = 'activity') => { const m = state.comments[kind], k = socialKey(owner, aid); (m.get(k) || m.set(k, []).get(k)).push({ id: 'c' + state.cid++, activity_user_id: owner, activity_id: aid, user_id: uid, body, created_at: new Date(now - ago).toISOString() }); };
   give('u_ines', rows[0].activity_id, 'u_kai', 3 * H); give('u_ines', rows[0].activity_id, 'u_maya', 5 * H);
   say('u_ines', rows[0].activity_id, 'u_kai', 'That light! Jealous.', 4 * H);
   give('u_maya', 'demo_pub_u_maya_0', 'u_ines', 20 * H);
@@ -6620,6 +6799,12 @@ const DemoSocial = (() => {
   give('demo', 'demo_0', 'u_ines', 40 * 60e3); give('demo', 'demo_0', 'u_tomas', 3 * H);
   say('demo', 'demo_0', 'u_sam', 'That climb looks brutal 😅', 2 * H);
   give('demo', 'demo_3', 'u_kai', 26 * H);
+  // …and on a friend's relic, so the feed's relic cards show them too.
+  if (demoStories[0]) {
+    give(demoStories[0].user_id, demoStories[0].story_id, 'u_maya', 6 * H, 'relic');
+    give(demoStories[0].user_id, demoStories[0].story_id, 'u_lea', 9 * H, 'relic');
+    say(demoStories[0].user_id, demoStories[0].story_id, 'u_maya', 'Adding this to my list.', 5 * H, 'relic');
+  }
   const followerSince = { u_tomas: 90 * 60e3, u_sam: 30 * H, u_ines: 9 * D };
   const pub = () => Object.values(db).filter(o => !isStory(o) && o.isPublic).map(o => buildDemoPublicRow(o));
   const allRows = () => rows.concat(pub());
@@ -6642,7 +6827,7 @@ const DemoSocial = (() => {
     async userActivities(userId) { return wait(allRows().filter(r => r.user_id === userId).sort((a, b) => (a.date < b.date ? 1 : -1))); },
     async stories(authorIds, limit, cursor) {
       const own = getStories().filter(st => st.isPublic).map(buildStorySnapshotRow);
-      const key = r => (r.date_end || '') + '\u0000' + (r.story_id || '');
+      const key = r => (r.shared_at || r.date_end || '') + '\u0000' + (r.story_id || '');
       let all = demoStories.concat(own).filter(r => authorIds.includes(r.user_id))
         .sort((a, b) => (key(a) < key(b) ? 1 : -1));
       if (cursor && cursor.d) all = all.filter(r => key(r) < cursor.d + '\u0000' + (cursor.id || ''));
@@ -6656,29 +6841,32 @@ const DemoSocial = (() => {
       rows.forEach(r => { out[r.story_id] = (r.photos || []).filter(u => /^(data|blob|https?):/.test(u)); });
       return wait(out);
     },
-    async kudos(keys) {
-      const out = new Map();
-      keys.forEach(k => { const l = state.kudos.get(k) || []; if (l.length) out.set(k, { count: l.length, mine: l.some(x => x.user_id === currentUser.id), users: l.map(x => x.user_id) }); });
+    async likes(keys, kind = 'activity') {
+      const out = new Map(), m = state.likes[kind];
+      keys.forEach(k => { const l = m.get(k) || []; if (l.length) out.set(k, { count: l.length, mine: l.some(x => x.user_id === currentUser.id), users: l.map(x => x.user_id) }); });
       return wait(out);
     },
-    async setKudos(owner, aid, on) {
-      const k = socialKey(owner, aid), l = state.kudos.get(k) || [];
-      state.kudos.set(k, on ? l.concat({ user_id: currentUser.id, at: new Date().toISOString() }) : l.filter(x => x.user_id !== currentUser.id));
+    async setLike(kind, owner, aid, on) {
+      const m = state.likes[kind], k = socialKey(owner, aid), l = m.get(k) || [];
+      m.set(k, on ? l.concat({ user_id: currentUser.id, at: new Date().toISOString() }) : l.filter(x => x.user_id !== currentUser.id));
       return wait();
     },
-    async commentCounts(keys) { const out = new Map(); keys.forEach(k => { const n = (state.comments.get(k) || []).length; if (n) out.set(k, n); }); return wait(out); },
-    async comments(owner, aid) { return wait([...(state.comments.get(socialKey(owner, aid)) || [])]); },
-    async addComment(owner, aid, body) {
-      const c = { id: 'c' + state.cid++, activity_user_id: owner, activity_id: aid, user_id: currentUser.id, body, created_at: new Date().toISOString() };
-      const k = socialKey(owner, aid); state.comments.set(k, (state.comments.get(k) || []).concat(c));
+    async commentCounts(keys, kind = 'activity') { const out = new Map(), m = state.comments[kind]; keys.forEach(k => { const n = (m.get(k) || []).length; if (n) out.set(k, n); }); return wait(out); },
+    async comments(kind, owner, aid) { return wait([...(state.comments[kind].get(socialKey(owner, aid)) || [])]); },
+    async addComment(kind, owner, aid, body) {
+      const c = { id: 'c' + state.cid++, user_id: currentUser.id, body, created_at: new Date().toISOString() };
+      const m = state.comments[kind], k = socialKey(owner, aid); m.set(k, (m.get(k) || []).concat(c));
       return wait(c);
     },
-    async deleteComment(id) { state.comments.forEach((l, k) => state.comments.set(k, l.filter(c => c.id !== id))); return wait(); },
+    async deleteComment(kind, id) { const m = state.comments[kind]; m.forEach((l, k) => m.set(k, l.filter(c => c.id !== id))); return wait(); },
     async notifications() {
       const out = [];
       state.followers.forEach(id => out.push({ kind: 'follow', actor: id, at: new Date(now - (followerSince[id] || D)).toISOString() }));
-      state.kudos.forEach((l, k) => { const [o, a] = splitKey(k); if (o === currentUser.id) l.forEach(x => { if (x.user_id !== o) out.push({ kind: 'kudos', actor: x.user_id, at: x.at, activityId: a }); }); });
-      state.comments.forEach((l, k) => { const [o, a] = splitKey(k); if (o === currentUser.id) l.forEach(c => { if (c.user_id !== o) out.push({ kind: 'comment', actor: c.user_id, at: c.created_at, activityId: a, body: c.body }); }); });
+      ['activity', 'relic'].forEach(kind => {
+        const ref = a => kind === 'relic' ? { storyId: a } : { activityId: a };
+        state.likes[kind].forEach((l, k) => { const [o, a] = splitKey(k); if (o === currentUser.id) l.forEach(x => { if (x.user_id !== o) out.push({ kind: 'like', actor: x.user_id, at: x.at, ...ref(a) }); }); });
+        state.comments[kind].forEach((l, k) => { const [o, a] = splitKey(k); if (o === currentUser.id) l.forEach(c => { if (c.user_id !== o) out.push({ kind: 'comment', actor: c.user_id, at: c.created_at, body: c.body, ...ref(a) }); }); });
+      });
       return wait(out.sort((a, b) => (a.at < b.at ? 1 : -1)));
     },
     async suggestions() {
@@ -6764,7 +6952,28 @@ function renderOnThisDay() {
 }
 function renderFeedTop() {
   const el = document.getElementById('feed-top'); if (!el) return;
-  el.innerHTML = renderOnThisDay() + renderGettingStarted();
+  el.innerHTML = renderFeedSuggestion() + renderOnThisDay() + renderGettingStarted();
+}
+function renderFeedSuggestion() {
+  let list = [];
+  try { const dismissed = getDismissedRelicSuggestions(); list = computeRelicSuggestions().filter(s => !dismissed.has(s.id)); } catch (e) {}
+  if (!list.length) return '';
+  return `<section class="feed-suggest">
+    <div class="feed-suggest-head"><div><b>Relics waiting in your history</b>
+      <span>${list.length === 1 ? 'We found a trip' : `We found ${list.length} trips`} you haven't made into a relic yet.</span></div>
+      ${list.length > 1 ? `<button class="btn-ghost btn-sm" onclick="switchView('relic-suggest')">See all ${list.length}</button>` : ''}</div>
+    ${relicSuggestionCardHtml(list[0])}
+  </section>`;
+}
+// After an import, point at any trips it newly made suggestable. Only when the
+// count went up, so a routine sync doesn't nag.
+function nudgeRelicSuggestions() {
+  let n = 0;
+  try { const d = getDismissedRelicSuggestions(); n = computeRelicSuggestions().filter(s => !d.has(s.id)).length; } catch (e) { return; }
+  const key = 'relic_suggest_seen_count', prev = Number(_lsGet(key) || 0);
+  _lsSet(key, String(n));
+  if (n > prev) toast(`${n - prev === 1 ? 'A new trip' : `${n - prev} new trips`} found in your activities. Save ${n - prev === 1 ? 'it' : 'them'} as relics?`, {
+    icon: 'book', duration: 12000, action: { label: 'Take a look', fn: () => switchView('relic-suggest') } });
 }
 
 function setFeedTab(tab) {
@@ -6814,11 +7023,11 @@ function renderActivityCard(it) {
   }
   if (it.photos && it.photos.length) h += `<div class="fc-photos">${it.photos.slice(0, 3).map(u => `<img src="${escapeHtml(u)}" alt="" loading="lazy" style="cursor:zoom-in" onclick="openLightboxUrl(this.src)">`).join('')}</div>`;
   if (mood) h += `<div class="fc-mood">${mood.emoji} Felt ${escapeHtml(mood.label.toLowerCase())}</div>`;
-  const social = it.isPublic && !_socialOff.kudos;
-  const k = it.kudos || { count: 0, mine: false };
+  const social = it.isPublic && !_socialOff.likes;
+  const k = it.likes || { count: 0, mine: false };
   h += `<footer class="fc-actions">`;
   if (social) {
-    h += `<button class="fc-act kudos${k.mine ? ' on' : ''}" onclick="toggleKudos(this)" title="${it.isOwn ? 'See who gave kudos' : 'Give kudos'}"><svg class="ic"><use href="#i-heart"/></svg><span class="n">${k.count || ''}</span></button>`;
+    h += `<button class="fc-act like${k.mine ? ' on' : ''}" onclick="toggleLike(this)" title="${it.isOwn ? 'See who liked this' : 'Like'}" aria-label="Like"><svg class="ic"><use href="#i-heart"/></svg><span class="n">${k.count || ''}</span></button>`;
     if (!_socialOff.comments) h += `<button class="fc-act" onclick="toggleComments(this)" title="Comments"><svg class="ic"><use href="#i-message"/></svg><span class="n">${it.commentCount || ''}</span></button>`;
   }
   h += `<span class="fc-spacer"></span>`;
@@ -6856,28 +7065,67 @@ function itemFromMoment(m) {
     photos: (m.photos || []).map(p => p.dataUrl).filter(Boolean),
   };
 }
-function itemFromPublicRow(r, prof, photos, kudos, ccounts) {
+function itemFromPublicRow(r, prof, photos, likes, ccounts) {
   const key = socialKey(r.user_id, r.activity_id);
   return {
     key, ownerId: r.user_id, activityId: r.activity_id, isOwn: r.user_id === currentUser.id, isPublic: true,
     author: { name: prof?.name || 'Someone', avatarUrl: prof?.avatarUrl || null },
     name: r.name, type: r.type, date: r.date, distance: r.distance, duration: r.duration, elevation: r.elevation,
     note: r.note, mood: r.mood, color: r.custom_color || getColor(r.type), polylines: r.polylines || [],
-    photos: (photos && photos[key]) || [], kudos: kudos && kudos.get(key), commentCount: (ccounts && ccounts.get(key)) || 0,
+    photos: (photos && photos[key]) || [], likes: likes && likes.get(key), commentCount: (ccounts && ccounts.get(key)) || 0,
   };
 }
-// Kudos/comment counts arrive after first paint — patch them into the cards.
-async function hydrateSocialCounts(container, keys) {
+// Like/comment counts arrive after first paint — patch them into the cards.
+// Activity cards are keyed by data-key, relic cards by data-story.
+async function hydrateSocialCounts(container, keys, kind = 'activity') {
   if (!keys.length) return;
-  const [k, c] = await Promise.all([Social.kudos(keys), Social.commentCounts(keys)]);
+  const t = SOCIAL_TABLES[kind], attr = kind === 'relic' ? 'data-story' : 'data-key';
+  const [k, c] = await Promise.all([Social.likes(keys, kind), Social.commentCounts(keys, kind)]);
   keys.forEach(key => {
-    const card = container.querySelector(`.feed-card[data-key="${CSS.escape(key)}"]`); if (!card) return;
-    const kv = k.get(key), kb = card.querySelector('.fc-act.kudos');
+    const card = container.querySelector(`.feed-card[${attr}="${CSS.escape(key)}"]`); if (!card) return;
+    const kv = k.get(key), kb = card.querySelector('.fc-act.like');
     if (kb) { kb.classList.toggle('on', !!kv?.mine); kb.querySelector('.n').textContent = kv?.count || ''; }
+    if (!_socialOff[t.likesOff]) renderLikesLine(card, kind, key, kv);
     const cb = card.querySelector('.fc-act[onclick^="toggleComments"] .n'); if (cb) cb.textContent = c.get(key) || '';
   });
-  if (_socialOff.kudos) container.querySelectorAll('.fc-act.kudos, .fc-act[onclick^="toggleComments"]').forEach(b => b.remove());
-  else if (_socialOff.comments) container.querySelectorAll('.fc-act[onclick^="toggleComments"]').forEach(b => b.remove());
+  const cards = [...container.querySelectorAll(`.feed-card[${attr}]`)];
+  const drop = sel => cards.forEach(card => card.querySelectorAll(sel).forEach(b => b.remove()));
+  if (_socialOff[t.likesOff]) drop('.fc-act.like');
+  if (_socialOff[t.commentsOff]) drop('.fc-act[onclick^="toggleComments"]');
+}
+// "Liked by Maya, Lea and 3 others" under a card — the one place that says
+// who liked it, for the owner and everyone else. Tap for the full list.
+async function renderLikesLine(card, kind, key, like) {
+  let line = card.querySelector('.fc-likes-line');
+  if (!like || !like.count) { line?.remove(); return; }
+  const profs = await Social.profiles(like.users.slice(0, 2)).catch(() => []);
+  const first = like.users.slice(0, 2).map(id => id === currentUser.id ? 'you'
+    : ((profs.find(p => p.id === id)?.name) || 'Someone').split(' ')[0]);
+  const rest = like.count - first.length;
+  const html = 'Liked by ' + first.map(n => `<b>${escapeHtml(n)}</b>`).join(rest ? ', ' : ' and ')
+    + (rest ? ` and <b>${rest} other${rest === 1 ? '' : 's'}</b>` : '');
+  if (!line) {
+    line = document.createElement('button');
+    line.className = 'fc-likes-line';
+    line.setAttribute('onclick', 'showLikers(this)');
+    card.querySelector('.fc-actions')?.before(line);
+  }
+  line.innerHTML = html;
+}
+async function showLikers(el) {
+  const t = socialTarget(el); if (!t) return;
+  const k = (await Social.likes([t.key], t.kind)).get(t.key);
+  if (!k || !k.count) { toast('No likes yet'); return; }
+  const profs = await Social.profiles(k.users).catch(() => []);
+  const names = k.users.map(id => id === currentUser.id ? 'You' : (profs.find(p => p.id === id)?.name || 'Someone'));
+  await uiConfirm({ title: `Liked by ${k.count} ${k.count === 1 ? 'person' : 'people'}`, body: names.join(', '), ok: 'Close', cancel: 'Back' });
+}
+// Like + comment buttons for a relic card; counts are filled in by
+// hydrateSocialCounts(…, 'relic').
+function relicSocialButtons() {
+  if (_socialOff.relicSocial) return '';
+  return `<button class="fc-act like" onclick="toggleLike(this)" title="Like" aria-label="Like"><svg class="ic"><use href="#i-heart"/></svg><span class="n"></span></button>
+    <button class="fc-act" onclick="toggleComments(this)" title="Comments" aria-label="Comments"><svg class="ic"><use href="#i-message"/></svg><span class="n"></span></button>`;
 }
 
 function buildOwnFeed() {
@@ -6893,10 +7141,12 @@ function buildOwnFeed() {
     return;
   }
   stories.forEach(s => computeStoryStats(s));
-  stories.sort((a, b) => ((b.dateEnd || b.createdAt || '') > (a.dateEnd || a.createdAt || '') ? 1 : -1));
+  // Newest made first, the way the Following tab is newest shared first.
+  stories.sort((a, b) => ((b.createdAt || b.dateEnd || '') > (a.createdAt || a.dateEnd || '') ? 1 : -1));
   container.innerHTML = '';
   stories.forEach(s => renderFeedStoryCard(container, s, loadProfile()));
   flushCanvasJobs();
+  hydrateSocialCounts(container, stories.filter(s => s.isPublic).map(s => socialKey(currentUser.id, s.id)), 'relic');
 }
 // Kept for the _r() registry / older callers.
 function renderFeedMomentCard(container, mem) {
@@ -6947,8 +7197,9 @@ async function buildFollowingFeed(reset) {
     c.insertAdjacentHTML('beforeend',
       pageStories.map(st => renderPublicStoryCard(st, byId[st.user_id], storyPhotoUrls[st.story_id])).join(''));
     flushCanvasJobs();
+    hydrateSocialCounts(c, pageStories.map(st => socialKey(st.user_id, st.story_id)), 'relic');
     const last = pageStories[pageStories.length - 1];
-    if (last) _feedCursor = { d: last.date_end, id: last.story_id };
+    if (last) _feedCursor = { d: last.shared_at || last.date_end, id: last.story_id };
     _feedDone = pageDone;
     more.innerHTML = _feedDone
       ? `<div class="people-empty" style="text-align:center">You're all caught up</div>`
@@ -6964,57 +7215,56 @@ function emptyBlock(icon, title, text, actions) {
   return `<div class="card empty-block"><div class="eb-icon"><svg class="ic"><use href="#i-${icon}"/></svg></div><h3>${escapeHtml(title)}</h3><p>${escapeHtml(text)}</p><div class="eb-actions">${actions || ''}</div></div>`;
 }
 
-// ── Kudos ──
-async function toggleKudos(btn) {
-  const card = btn.closest('.feed-card'); if (!card) return;
-  const [ownerId, activityId] = splitKey(card.dataset.key);
+// ── Likes and comments (activity cards and relic cards alike) ──
+// Which post a card button belongs to: relic cards carry data-story, activity
+// cards data-key, both `${ownerId}/${postId}`.
+function socialTarget(el) {
+  const card = el.closest('.feed-card'); if (!card) return null;
+  const key = card.dataset.story || card.dataset.key; if (!key) return null;
+  const [ownerId, postId] = splitKey(key);
+  return { card, key, ownerId, postId, kind: card.dataset.story ? 'relic' : 'activity' };
+}
+async function toggleLike(btn) {
+  const t = socialTarget(btn); if (!t) return;
   const n = btn.querySelector('.n');
-  if (ownerId === currentUser.id) {   // your own activity → show who gave kudos
-    const k = (await Social.kudos([card.dataset.key])).get(card.dataset.key);
-    if (!k || !k.count) { toast('No kudos yet'); return; }
-    const profs = await Social.profiles(k.users);
-    const names = profs.map(p => (p.name || 'Someone').split(' ')[0]);
-    const list = names.length <= 2 ? names.join(' and ')
-      : names.slice(0, 3).join(', ') + (names.length > 3 ? ` and ${names.length - 3} more` : '');
-    toast('Kudos from ' + list, { icon: 'heart', duration: 4000 });
-    return;
-  }
+  if (t.ownerId === currentUser.id) { showLikers(btn); return; }   // your own post → who liked it
   const on = !btn.classList.contains('on');
   const cur = parseInt(n.textContent, 10) || 0;
   btn.classList.toggle('on', on); btn.classList.remove('pop'); void btn.offsetWidth; if (on) btn.classList.add('pop');
   n.textContent = Math.max(0, cur + (on ? 1 : -1)) || '';
-  try { await Social.setKudos(ownerId, activityId, on); }
+  try {
+    await Social.setLike(t.kind, t.ownerId, t.postId, on);
+    if (on) track('like_given', { kind: t.kind });
+    hydrateSocialCounts(t.card.parentElement, [t.key], t.kind);   // refresh the "Liked by" line
+  }
   catch (e) {
-    console.error('Kudos failed', e);
+    console.error('Like failed', e);
     btn.classList.toggle('on', !on); n.textContent = cur || '';
     toast('Couldn\'t save that — try again', { error: true });
   }
 }
-
-// ── Comments ──
 async function toggleComments(btn) {
-  const card = btn.closest('.feed-card'); if (!card) return;
-  const box = card.querySelector('.fc-comments');
+  const t = socialTarget(btn); if (!t) return;
+  const box = t.card.querySelector('.fc-comments');
   if (!box.hidden) { box.hidden = true; return; }
   box.hidden = false;
   box.innerHTML = '<div class="cmt-empty">Loading comments…</div>';
-  const [ownerId, activityId] = splitKey(card.dataset.key);
-  await renderComments(box, ownerId, activityId);
+  await renderComments(box, t);
   box.querySelector('.cmt-input')?.focus();
 }
-async function renderComments(box, ownerId, activityId) {
+async function renderComments(box, t) {
   let rows;
-  try { rows = await Social.comments(ownerId, activityId); }
+  try { rows = await Social.comments(t.kind, t.ownerId, t.postId); }
   catch (e) { box.innerHTML = '<div class="cmt-empty">Couldn\'t load comments.</div>'; return; }
   const profs = await Social.profiles(rows.map(r => r.user_id).concat(currentUser.id)).catch(() => []);
   const byId = Object.fromEntries(profs.map(p => [p.id, p]));
   if (DEMO || !byId[currentUser.id]) byId[currentUser.id] = { name: _profile.name || 'You', avatarUrl: _profile.photo };
   const list = rows.filter(r => !myBlockedIds.has(r.user_id)).map(r => {
-    const p = byId[r.user_id] || {}, canDel = r.user_id === currentUser.id || ownerId === currentUser.id;
+    const p = byId[r.user_id] || {}, canDel = r.user_id === currentUser.id || t.ownerId === currentUser.id;
     const who = r.user_id === currentUser.id ? `switchView('profile')` : `openPublicProfile(${jsAttr(r.user_id)})`;
     return `<div class="cmt">${avatarHtml(p.avatarUrl, p.name, 'av-36', r.user_id)}<div class="cmt-body">
-      <button class="cmt-name" onclick="${who}">${escapeHtml(p.name || 'Someone')}</button><span class="cmt-time">${escapeHtml(relTime(r.created_at))}</span>
-      ${canDel ? `<button class="cmt-del" onclick="deleteComment(this,${jsAttr(r.id)})">Delete</button>` : ''}
+      <div class="cmt-head"><button class="cmt-name" onclick="${who}">${escapeHtml(p.name || 'Someone')}</button><span class="cmt-time">${escapeHtml(relTime(r.created_at))}</span>
+      <button class="cmt-more" aria-label="Comment options" onclick="commentMenu(event,${jsAttr(r.id)},${jsAttr(r.user_id)},${jsAttr(p.name || 'Someone')},${canDel ? 1 : 0})"><svg class="ic"><use href="#i-more"/></svg></button></div>
       <div class="cmt-text">${escapeHtml(r.body)}</div></div></div>`;
   }).join('');
   box.innerHTML = (list || '<div class="cmt-empty">No comments yet. Say something nice.</div>') +
@@ -7023,19 +7273,20 @@ async function renderComments(box, ownerId, activityId) {
       <input class="cmt-input" maxlength="1000" placeholder="Add a comment…" aria-label="Add a comment" oninput="this.form.querySelector('.cmt-send').disabled=!this.value.trim()">
       <button class="cmt-send" disabled aria-label="Post comment"><svg class="ic"><use href="#i-send"/></svg></button>
     </form>`;
-  const cnt = box.closest('.feed-card')?.querySelector('.fc-act[onclick^="toggleComments"] .n');
+  const cnt = t.card.querySelector('.fc-act[onclick^="toggleComments"] .n');
   if (cnt) cnt.textContent = rows.length || '';
 }
 async function postComment(e, form) {
   e.preventDefault();
   const input = form.querySelector('.cmt-input'), body = input.value.trim();
   if (!body) return false;
-  const card = form.closest('.feed-card'), box = card.querySelector('.fc-comments');
-  const [ownerId, activityId] = splitKey(card.dataset.key);
+  const t = socialTarget(form); if (!t) return false;
+  const box = t.card.querySelector('.fc-comments');
   input.disabled = true;
   try {
-    await Social.addComment(ownerId, activityId, body);
-    await renderComments(box, ownerId, activityId);
+    await Social.addComment(t.kind, t.ownerId, t.postId, body);
+    track('comment_posted', { kind: t.kind });
+    await renderComments(box, t);
     box.querySelector('.cmt-input')?.focus();
   } catch (err) {
     console.error('Comment failed', err);
@@ -7044,11 +7295,33 @@ async function postComment(e, form) {
   }
   return false;
 }
+function commentMenu(e, id, authorId, name, canDelete) {
+  e.stopPropagation();
+  const btn = e.currentTarget, own = authorId === currentUser.id, items = [];
+  if (!own) items.push({ label: 'Reply', icon: 'message', fn: () => replyToComment(btn, name) });
+  if (!own) items.push({ label: 'Report', icon: 'flag', fn: () => reportComment(id, name) });
+  if (canDelete) items.push({ label: 'Delete', icon: 'trash', danger: true, fn: () => deleteComment(btn, id) });
+  if (items.length) openMenu(btn, items);
+}
+// Replies are flat: "@Name " at the start of a new comment, like most apps'
+// lightweight replies — no threading table needed.
+function replyToComment(btn, name) {
+  const input = btn.closest('.fc-comments')?.querySelector('.cmt-input'); if (!input) return;
+  input.value = '@' + String(name).split(' ')[0] + ' ';
+  input.dispatchEvent(new Event('input'));
+  input.focus();
+}
+async function reportComment(id, name) {
+  const ok = await uiConfirm({ title: `Report ${name}'s comment?`, body: 'Tell us if it\'s abusive, spam or harassment. Reports are private and reviewed by a person.', ok: 'Report', danger: true });
+  if (!ok) return;
+  try { await Social.report('comment', id); toast('Thanks. We\'ll take a look.', { icon: 'check' }); }
+  catch (e) { toast('Couldn\'t send the report', { error: true }); }
+}
 async function deleteComment(btn, id) {
   if (!(await uiConfirm({ title: 'Delete this comment?', ok: 'Delete', danger: true }))) return;
-  const card = btn.closest('.feed-card'), box = card.querySelector('.fc-comments');
-  const [ownerId, activityId] = splitKey(card.dataset.key);
-  try { await Social.deleteComment(id); await renderComments(box, ownerId, activityId); }
+  const t = socialTarget(btn); if (!t) return;
+  const box = t.card.querySelector('.fc-comments');
+  try { await Social.deleteComment(t.kind, id); await renderComments(box, t); }
   catch (e) { toast('Couldn\'t delete that comment', { error: true }); }
 }
 
@@ -7061,7 +7334,7 @@ function renderFeedStoryCard(container, story, profile) {
   const mood = MOODS.find(m => m.id === story.mood);
   const typeKeys = Object.keys(story._typeBreakdown || {});
   const open = `viewStoryOnMap(${jsAttr(story.id)})`;
-  let h = `<article class="feed-card story-card-feed">
+  let h = `<article class="feed-card story-card-feed"${story.isPublic ? ` data-story="${escapeHtml(socialKey(currentUser.id, story.id))}"` : ''}>
     <header class="fc-header">
       <div class="fc-avatar" onclick="switchView('profile')">${avatarHtml(profile.photo, profile.name || 'You', 'av-44', currentUser.id)}</div>
       <div class="fc-user"><button class="fc-username" onclick="switchView('profile')">${escapeHtml(profile.name || 'You')}</button><div class="fc-date"><span>${escapeHtml(dateRange)}</span><span class="fc-vis" title="${story.isPublic ? 'Shared with followers' : 'Only you'}"><svg class="ic"><use href="#i-${story.isPublic ? 'globe' : 'lock'}"/></svg></span></div></div>
@@ -7083,7 +7356,7 @@ function renderFeedStoryCard(container, story, profile) {
   if (ph.length) h += `<div class="fc-photos">${ph.map(p =>
     `<button class="fc-photo" onclick="openLightboxUrl(${jsAttr(p.url)})"><img src="${escapeHtml(p.url)}" alt="" loading="lazy"></button>`).join('')}</div>`;
   if (mood) h += `<div class="fc-mood">${mood.emoji} Felt ${escapeHtml(mood.label.toLowerCase())}</div>`;
-  h += `<footer class="fc-actions">${story.isPublic ? '' : `<button class="fc-act" onclick="setStoryVisibility(${jsAttr(story.id)},true).then(buildFeed)"><svg class="ic"><use href="#i-globe"/></svg>Share with followers</button>`}<span class="fc-spacer"></span><button class="fc-act" onclick="shareStoryImage(${jsAttr(story.id)})" title="Share as image" aria-label="Share as image"><svg class="ic"><use href="#i-image"/></svg></button>${story.isPublic ? `<button class="fc-act" onclick="shareStory(${jsAttr(currentUser.id)},${jsAttr(story.id)},${jsAttr(story.title)})" aria-label="Share"><svg class="ic"><use href="#i-share"/></svg></button>` : ''}<button class="fc-view-btn" onclick="${open}"><svg class="ic" style="width:16px;height:16px"><use href="#i-map"/></svg>View relic</button></footer></article>`;
+  h += `<footer class="fc-actions">${story.isPublic ? relicSocialButtons() : `<button class="fc-act" onclick="setStoryVisibility(${jsAttr(story.id)},true).then(buildFeed)"><svg class="ic"><use href="#i-globe"/></svg>Share with followers</button>`}<span class="fc-spacer"></span><button class="fc-act" onclick="shareStoryImage(${jsAttr(story.id)})" title="Share as image" aria-label="Share as image"><svg class="ic"><use href="#i-image"/></svg></button>${story.isPublic ? `<button class="fc-act" onclick="shareStory(${jsAttr(currentUser.id)},${jsAttr(story.id)},${jsAttr(story.title)})" aria-label="Share"><svg class="ic"><use href="#i-share"/></svg></button>` : ''}<button class="fc-view-btn" onclick="${open}"><svg class="ic" style="width:16px;height:16px"><use href="#i-map"/></svg>View relic</button></footer><div class="fc-comments" hidden></div></article>`;
   container.insertAdjacentHTML('beforeend', h);
 }
 
@@ -7701,6 +7974,7 @@ function openRelicShare(storyId) {
   document.getElementById('rs-sub').textContent =
     (story.title || 'Untitled') + ' · ' + (story._momentCount || 0) + ' activities';
   glyphRefresh(storyId);
+  renderRelicShareState();
   document.getElementById('relic-share-modal').classList.add('open');
 }
 function closeRelicShare() {
@@ -7734,6 +8008,7 @@ async function rsSaveGlyph() {
   try { blob = await glyphToBlob(svg, 1024); } catch (e) { console.error(e); }
   dismiss();
   if (!blob) { toast('Couldn\'t create the image', { error: true }); return; }
+  track('image_shared', { kind: 'glyph' });
   const name = (story.title || 'relic').replace(/[^\w\- ]+/g, '').trim().replace(/\s+/g, '-').slice(0, 40) + '-glyph.png';
   const file = new File([blob], name, { type: 'image/png' });
   try {
@@ -7747,11 +8022,24 @@ async function rsSaveGlyph() {
   toast('Glyph saved', { icon: 'check' });
 }
 function rsShareCard() { const id = _rsStoryId; closeRelicShare(); shareStoryImage(id); }
-function rsShareLink() {
+async function rsShareLink() {
   const story = db[_rsStoryId];
   if (!story) return;
-  if (!story.isPublic) toast('This relic is private — only you can open that link', { icon: 'lock' });
+  if (!story.isPublic) {
+    await setStoryVisibility(story.id, true);          // has its own confirm
+    if (!db[story.id]?.isPublic) return;               // they said no
+    renderRelicShareState();
+  }
   shareStory(currentUser.id, story.id, story.title);
+}
+// The share popup says up front whether a link would work.
+function renderRelicShareState() {
+  const story = db[_rsStoryId], el = document.getElementById('rs-state'); if (!story || !el) return;
+  el.innerHTML = story.isPublic
+    ? `<svg class="ic"><use href="#i-globe"/></svg>Shared. Anyone with the link can see it.`
+    : `<svg class="ic"><use href="#i-lock"/></svg>Private. Sharing a link will share the relic with your followers first.`;
+  const lb = document.getElementById('rs-link-btn');
+  if (lb) lb.lastChild.textContent = story.isPublic ? 'Share a link' : 'Share relic and copy link';
 }
 function setStoryGlyphColour(storyId, mode) { setGlyphPref(storyId, { colour: mode }); glyphRefresh(storyId); }
 function setStoryGlyphInk(storyId, ink) { setGlyphPref(storyId, { ink: ink }); glyphRefresh(storyId); }
@@ -7838,6 +8126,7 @@ async function shareAsImage(o) {
 }
 function shareMomentImage(memId) {
   const m = db[memId]; if (!m || isStory(m)) return;
+  track('image_shared', { kind: 'activity' });
   const c = getCoords(m);
   const color = m.customColor || getColor(m.type);
   shareAsImage({
@@ -7850,6 +8139,7 @@ function shareMomentImage(memId) {
 }
 function shareStoryImage(storyId) {
   const st = db[storyId]; if (!st || !isStory(st)) return;
+  track('image_shared', { kind: 'relic' });
   const snap = buildStorySnapshotRow(st);
   const fmt = d => d ? new Date(d).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' }) : '';
   shareAsImage({
@@ -7919,6 +8209,7 @@ async function setStoryVisibility(storyId, makePublic) {
     if (error) throw error;
     saveArchiveCache();
     toast(makePublic ? 'Relic shared with your followers' : 'Relic is private again', { icon: 'check' });
+    track(makePublic ? 'relic_shared' : 'relic_unshared', { activities: (story.momentIds || []).length });
   } catch (e) {
     story.isPublic = !makePublic;
     renderStoryShareSection(storyId);
@@ -7951,10 +8242,10 @@ function renderStoryShareSection(storyId) {
       <button class="visibility-btn ${!pub ? 'active' : ''}" onclick="setStoryVisibility(${jsAttr(storyId)},false)"><svg class="ic" style="width:15px;height:15px"><use href="#i-lock"/></svg>Private</button>
       <button class="visibility-btn ${pub ? 'active' : ''}" onclick="setStoryVisibility(${jsAttr(storyId)},true)"><svg class="ic" style="width:15px;height:15px"><use href="#i-globe"/></svg>Shared</button>
     </div>
-    ${pub ? `<button class="btn-ghost btn-sm" style="margin-top:10px" onclick="shareStory(${jsAttr(currentUser.id)},${jsAttr(storyId)},${jsAttr(story.title)})"><svg class="ic"><use href="#i-share"/></svg>Share link</button>` : '<div class="detail-section-sub" style="margin:10px 0 0">Share it to post the whole trip to your followers\' feeds.</div>'}`;
+    <div class="detail-section-sub" style="margin:10px 0 0">${pub ? 'On your profile and in your followers\' feeds. Anyone with the link can see it.' : 'Only you can see it. Share it to post the whole trip to your followers\' feeds.'}</div>`;
 }
 function storyLink(userId, storyId) { return profileLink(userId) + '&s=' + encodeURIComponent(storyId); }
-function shareStory(userId, storyId, title) { shareLink(storyLink(userId, storyId), title || 'A relic on Relic', (title || 'A trip') + ' — on Relic'); }
+function shareStory(userId, storyId, title) { shareLink(storyLink(userId, storyId), title || 'A relic on Relic', (title || 'A trip') + ' — on Relic', 'relic'); }
 
 // Someone else's (or your own, as others see it) shared story.
 function renderPublicStoryCard(r, prof, photoUrls) {
@@ -7984,10 +8275,10 @@ function renderPublicStoryCard(r, prof, photoUrls) {
     ${(photoUrls || []).length ? `<div class="fc-photos">${photoUrls.slice(0, 6).map(u =>
       `<button class="fc-photo" onclick="openLightboxUrl(${jsAttr(u)})"><img src="${escapeHtml(u)}" alt="" loading="lazy"></button>`).join('')}</div>` : ''}
     ${mood ? `<div class="fc-mood">${mood.emoji} Felt ${escapeHtml(mood.label.toLowerCase())}</div>` : ''}
-    <footer class="fc-actions"><span class="fc-spacer"></span>
+    <footer class="fc-actions">${relicSocialButtons()}<span class="fc-spacer"></span>
       <button class="fc-act" onclick="shareStory(${jsAttr(r.user_id)},${jsAttr(r.story_id)},${jsAttr(r.title)})" title="Share" aria-label="Share"><svg class="ic"><use href="#i-share"/></svg></button>
       <button class="fc-view-btn" onclick="${open}"><svg class="ic" style="width:16px;height:16px"><use href="#i-map"/></svg>View relic</button>
-    </footer>
+    </footer><div class="fc-comments" hidden></div>
   </article>`;
 }
 
@@ -8207,6 +8498,8 @@ async function syncStrava(full) {
       if (_revealHook) _revealHook(_syncTotal, 'activities imported…');
     }
     stravaProg(true, { done: true, text: 'Done — ' + _syncTotal + ' activities' });
+    track('strava_import_completed', { activities: _syncTotal, full: !!full });
+    if (_syncTotal > 0 && getStories().length) setTimeout(nudgeRelicSuggestions, 3500);
     set('Synced ' + _syncTotal + ' — reloading…');
     await loadFromSupabase();
     await renderAll();
@@ -8292,14 +8585,25 @@ async function buildProfile() {
   renderProfileCover();
   const mems = getMoments();
   const totalDist = mems.reduce((s, m) => s + (m.distance || 0), 0) / 1000;
+  const ps = placesSummaryCached();
   const statsHtml = (fl, fr) => [
+    { val: ps ? ps.countries.toLocaleString() : '…', label: 'Countries', onclick: "switchView('places')" },
+    { val: ps ? ps.cities.toLocaleString() : '…', label: 'Towns & cities', onclick: "switchView('places')" },
     { val: mems.length.toLocaleString(), label: 'Activities' },
     { val: fmtDist(totalDist * 1000, 0), label: 'Distance' },
     { val: fr, label: 'Followers', onclick: "openConnections('followers')" },
     { val: fl, label: 'Following', onclick: "openConnections('following')" },
   ].map(s => `<div class="profile-stat"${s.onclick ? ` onclick="${s.onclick}" role="button" tabindex="0"` : ''}><div class="profile-stat-val">${s.val}</div><div class="profile-stat-label">${s.label}</div></div>`).join('');
   const row = document.getElementById('profile-stats-row');
+  row.classList.add('six');
   row.innerHTML = statsHtml('…', '…');
+  // Places need the (lazy) geo data; fill the two cards in when it's ready.
+  computePlaces().then(pl => {
+    if (currentView !== 'profile' || !pl) return;
+    const cards = row.querySelectorAll('.profile-stat-val');
+    if (cards[0]) cards[0].textContent = pl.countries.size.toLocaleString();
+    if (cards[1]) cards[1].textContent = pl.cityCount.toLocaleString();
+  }).catch(e => console.warn('Places failed', e));
   renderProfileStories();
   renderRelicSuggestions();
   updatePinNudge();
@@ -8312,14 +8616,9 @@ async function buildProfile() {
 // as many as fit in the URL budget).
 function renderProfileCover() {
   const el = document.getElementById('profile-cover'); if (!el) return;
-  const overlays = []; let budget = 7000;
-  getMoments().sort((a, b) => ((b.date || '') > (a.date || '') ? 1 : -1)).slice(0, 80).forEach(m => {
-    const p = encodedPolyOf(m); if (!p) return;
-    const seg = pathOv(p, (m.customColor || getColor(m.type)).replace('#', ''), 3, 0.9);
-    if (seg.length + 1 > budget) return;
-    overlays.push(seg); budget -= seg.length + 1;
-  });
-  el.innerHTML = overlays.length ? mapboxStaticImg(overlays, 880, 180) : '';
+  const tracks = [];
+  getMoments().forEach(m => { const p = encodedPolyOf(m); if (p) tracks.push({ poly: p, color: m.customColor || getColor(m.type) }); });
+  el.innerHTML = densestCoverImg(tracks, 880, 180);
 }
 function openConnections(tab) { peopleTab = tab; switchView('people'); }
 
@@ -8331,7 +8630,7 @@ function buildSettings() {
   document.getElementById('settings-email').textContent = currentUser?.email || '';
   const analyticsEl = document.getElementById('analytics-state');
   try {
-    if (posthog.has_opted_in_capturing()) analyticsEl.textContent = 'Enabled — anonymous usage stats help find bugs faster.';
+    if (posthog.has_opted_in_capturing()) analyticsEl.textContent = 'Enabled — usage stats help find bugs faster.';
     else if (posthog.has_opted_out_capturing()) analyticsEl.textContent = 'Disabled';
     else analyticsEl.textContent = 'Not decided yet';
   } catch (e) { analyticsEl.textContent = 'Unavailable'; }
@@ -8359,7 +8658,7 @@ async function bulkSetVisibility(makePublic) {
     ok: 'Make public',
   } : {
     title: `Make ${n} activities private?`,
-    body: 'They\'ll disappear from your profile and your followers\' feeds. Kudos and comments are kept and come back if you make them public again.',
+    body: 'They\'ll disappear from your profile and your followers\' feeds. Likes and comments are kept and come back if you make them public again.',
     ok: 'Make private',
   });
   if (!ok) return;
@@ -8537,7 +8836,7 @@ async function beAction(kind, value) {
       ok: 'Make public',
     } : {
       title: `Make ${n} activities private?`,
-      body: 'They\'ll disappear from your profile and your followers\' feeds. Kudos and comments are kept for if you make them public again.',
+      body: 'They\'ll disappear from your profile and your followers\' feeds. Likes and comments are kept for if you make them public again.',
       ok: 'Make private',
     }))) return;
     await applyBulkPrivacy(changing, { isPublic: makePublic });
@@ -8666,7 +8965,7 @@ async function beDelete() {
   const mems = beSelected(); if (!mems.length) return;
   const n = mems.length.toLocaleString();
   const v = await uiForm({ title: `Delete ${n} activities?`, danger: true, ok: 'Delete permanently',
-    sub: 'This permanently deletes them, their photos, notes, kudos and comments. It cannot be undone. Strava activities may come back on a full re-sync.',
+    sub: 'This permanently deletes them, their photos, notes, likes and comments. It cannot be undone. Strava activities may come back on a full re-sync.',
     bodyHtml: `<label class="modal-sub" style="display:block;margin:0 0 6px">Type <b>DELETE</b> to confirm</label><input class="modal-input" name="confirm" autocomplete="off" placeholder="DELETE">`,
     validate: x => x.confirm.trim() === 'DELETE' });
   if (!v) return;
@@ -8805,7 +9104,7 @@ async function toggleFollow(userId, follow) {
     ppViewingFollowerCount = Math.max(0, ppViewingFollowerCount + (follow ? 1 : -1));
     const countEl = document.getElementById('pp-follower-count'); if (countEl) countEl.textContent = ppViewingFollowerCount;
   }
-  try { await Social.follow(userId, follow); }
+  try { await Social.follow(userId, follow); if (follow) track('followed', { source: currentView }); }
   catch (e) {
     console.error('Follow toggle failed', e);
     if (follow) myFollowingIds.delete(userId); else myFollowingIds.add(userId);
@@ -8867,18 +9166,22 @@ async function openPublicProfile(userId, focusActivityId, focusStoryId) {
   if (!profile) { document.getElementById('pp-body').innerHTML = emptyBlock('user', 'Profile not found', 'This account may have been deleted.', ''); document.getElementById('pp-cover').innerHTML = ''; return; }
   _ppProfile = profile;
   _ppActs = acts; _ppStories = stories;
-  document.getElementById('pp-avatar').innerHTML = profile.avatarUrl ? `<img src="${escapeHtml(profile.avatarUrl)}" alt="">` : escapeHtml(initials(profile.name));
   const h = _hue(userId);
-  document.getElementById('pp-avatar').style.cssText = profile.avatarUrl ? '' : `background:hsl(${h} 42% 88%);color:hsl(${h} 38% 30%)`;
+  document.getElementById('pp-avatar').innerHTML = profile.avatarUrl ? `<img src="${escapeHtml(profile.avatarUrl)}" alt="">`
+    : `<span style="color:hsl(${h} 38% 30%)">${escapeHtml(initials(profile.name))}</span>`;
+  document.getElementById('pp-avatar').style.cssText = profile.avatarUrl ? '' : `background:hsl(${h} 42% 88%)`;
   document.getElementById('pp-name').textContent = profile.name || 'Unnamed';
   document.getElementById('pp-bio').textContent = profile.bio || '';
   ppViewingFollowerCount = counts.followers;
   const km = acts.reduce((s, a) => s + (a.distance || 0), 0) / 1000;
+  const stat = (v, l, id) => `<div class="profile-stat"><div class="profile-stat-val"${id ? ` id="${id}"` : ''}>${v}</div><div class="profile-stat-label">${l}</div></div>`;
+  const ps = profile.places_summary;
+  const hasPlaces = ps && Number.isFinite(ps.countries);
+  document.getElementById('pp-stats-row').classList.toggle('six', !!hasPlaces);
   document.getElementById('pp-stats-row').innerHTML =
-    `<div><div class="pp-stat-val">${acts.length.toLocaleString()}</div><div class="pp-stat-label">Activities</div></div>` +
-    `<div><div class="pp-stat-val">${fmtDist(km * 1000, 0)}</div><div class="pp-stat-label">Distance</div></div>` +
-    `<div><div class="pp-stat-val" id="pp-follower-count">${counts.followers}</div><div class="pp-stat-label">Followers</div></div>` +
-    `<div><div class="pp-stat-val">${counts.following}</div><div class="pp-stat-label">Following</div></div>`;
+    (hasPlaces ? stat(Number(ps.countries).toLocaleString(), 'Countries') + stat(Number(ps.cities || 0).toLocaleString(), 'Towns & cities') : '') +
+    stat(acts.length.toLocaleString(), 'Activities') + stat(fmtDist(km * 1000, 0), 'Distance') +
+    stat(counts.followers, 'Followers', 'pp-follower-count') + stat(counts.following, 'Following');
   renderPpFollowButton();
   renderPublicCover(acts);
   // Without these the relic cards here render no photos, though the feed's do.
@@ -8888,34 +9191,109 @@ async function openPublicProfile(userId, focusActivityId, focusStoryId) {
   // map hero above (tap it → their tracks overlaid on the main map), same as
   // your own profile.
   const own = userId === currentUser.id;
+  _ppPhotos = ppPhotos;
   document.getElementById('pp-body').innerHTML = stories.length
-    ? stories.map(st => renderPublicStoryCard(st, profile, ppPhotos[st.story_id])).join('')
+    ? stories.map(publicRelicGridCard).join('')
     : emptyBlock('book', own ? 'No relics yet' : `${(profile.name || 'They').split(' ')[0]} hasn't posted a relic yet`,
         own ? 'This is how other people see your profile. Group a few activities into a relic to post it here.' : 'Relics are how people share trips and groups of activities here.',
         own ? `<button class="btn-primary" onclick="openStoryModal()"><svg class="ic"><use href="#i-plus"/></svg>New relic</button>` : '');
-  flushCanvasJobs();
-  if (focusStoryId) {
-    const body = document.getElementById('pp-body');
-    const sc = body.querySelector(`.feed-card[data-story="${CSS.escape(socialKey(userId, focusStoryId))}"]`);
-    if (sc) setTimeout(() => { sc.scrollIntoView({ behavior: 'smooth', block: 'center' }); sc.style.boxShadow = '0 0 0 3px var(--accent)'; setTimeout(() => sc.style.boxShadow = '', 2400); }, 350);
-  }
-  // Photos/kudos/comments and the activity cards themselves are only built
+  // A relic link / feed tap / map tap lands here with focusStoryId: open it.
+  if (focusStoryId && stories.some(st => st.story_id === focusStoryId)) openRelicView(focusStoryId);
+  // Photos/likes/comments and the activity cards themselves are only built
   // when their tracks actually get loaded onto the main map (see
   // viewProfileOnMainMap) — the profile page itself only needs the cover
   // image and the stats above.
   if (focusActivityId) viewProfileOnMainMap(userId, focusActivityId);
 }
+// Someone else's relic as a grid card — the same card your own Relics grid
+// uses (renderProfileStories), built from their story_public row. Tapping it
+// opens the full relic (photos, likes, comments) in #relic-view-modal.
+let _ppPhotos = {};
+function publicRelicGridCard(r) {
+  const fmt = (d, y) => new Date(d).toLocaleDateString('en-GB', y ? { day: 'numeric', month: 'short', year: 'numeric' } : { day: 'numeric', month: 'short' });
+  const range = r.date_start && r.date_end ? fmt(r.date_start) + ' — ' + fmt(r.date_end, true) : '';
+  const st = (v, l) => `<div class="story-card-stat"><div class="story-card-stat-val">${v}</div><div class="story-card-stat-label">${l}</div></div>`;
+  const types = Object.keys(r.type_counts || {});
+  return `<div class="story-card" onclick="openRelicView(${jsAttr(r.story_id)})" role="button" tabindex="0">
+    <div class="story-card-map is-glyph">${publicGlyphSvg(r)}<div class="story-card-badge">${Number(r.moment_count) || 0} activities</div></div>
+    <div class="story-card-body">
+      <div class="story-card-title">${escapeHtml(r.title || 'Untitled')}</div>
+      <div class="story-card-meta">${escapeHtml(range)}</div>
+      <div class="story-card-stats">${st(r.distance > 0 ? fmtDist(r.distance) : '—', 'Distance')}${st(r.elevation > 0 ? fmtElev(r.elevation) : '—', 'Elevation')}${st(r.duration > 0 ? formatDur(r.duration) : '—', 'Time')}</div>
+      <div class="story-card-types">${types.map(k => `<div class="story-card-type-dot" style="background:${escapeHtml(TYPE_CONFIG[k]?.color || '#92400e')}" title="${escapeHtml(TYPE_CONFIG[k]?.label || k)}"></div>`).join('')}</div>
+    </div>
+  </div>`;
+}
+function openRelicView(storyId) {
+  const r = (_ppStories || []).find(x => x.story_id === storyId); if (!r) return;
+  const body = document.getElementById('relic-view-body');
+  body.innerHTML = renderPublicStoryCard(r, _ppProfile, _ppPhotos[storyId]);
+  hydrateSocialCounts(body, [socialKey(r.user_id, r.story_id)], 'relic');
+  document.getElementById('relic-view-modal').classList.add('open');
+  document.querySelector('#relic-view-modal .modal').scrollTop = 0;
+}
+function closeRelicView() { document.getElementById('relic-view-modal').classList.remove('open'); }
+
 // A cover band made of their public tracks — same idea as renderProfileCover,
 // just built from Social.userActivities() rows instead of local Moments.
 function renderPublicCover(acts) {
   const el = document.getElementById('pp-cover'); if (!el) return;
-  const overlays = []; let budget = 7000;
-  acts.forEach(a => (a.polylines || []).forEach(p => {
-    const seg = pathOv(p, (a.custom_color || getColor(a.type)).replace('#', ''), 3, 0.9);
-    if (seg.length + 1 > budget) return;
-    overlays.push(seg); budget -= seg.length + 1;
-  }));
-  el.innerHTML = overlays.length ? mapboxStaticImg(overlays, 880, 180) : '';
+  const tracks = [];
+  acts.forEach(a => (a.polylines || []).forEach(p => tracks.push({ poly: p, color: a.custom_color || getColor(a.type) })));
+  el.innerHTML = densestCoverImg(tracks, 880, 180);
+}
+// Profile banner: frame the busiest part of someone's map, not the bounding
+// box of everything (one flight abroad would otherwise zoom it out to a
+// continent of empty tiles). Tracks are sampled into ~25 km cells, counting
+// each track once per cell; the cell with the most tracks in its 3×3
+// neighbourhood wins, and the frame is the 5th–95th percentile of the points
+// there, widened to the banner's aspect. Fixed thin stroke, like every
+// shared/rendered map — never the viewer's trackWidth.
+function densestCoverImg(tracks, w, h) {
+  const CELL = 0.25, samples = [];
+  tracks.forEach((t, i) => {
+    let c; try { c = decodePolyline(t.poly); } catch (e) { return; }
+    if (!c || !c.length) return;
+    const step = Math.max(1, Math.floor(c.length / 24));
+    for (let k = 0; k < c.length; k += step) samples.push({ i, lng: c[k][0], lat: c[k][1] });
+  });
+  if (!samples.length) return '';
+  const cells = new Map(), key = (x, y) => x + ':' + y;
+  samples.forEach(p => {
+    const k = key(Math.floor(p.lng / CELL), Math.floor(p.lat / CELL));
+    (cells.get(k) || cells.set(k, new Set()).get(k)).add(p.i);
+  });
+  let best = null, bestN = -1;
+  cells.forEach((_, k) => {
+    const [x, y] = k.split(':').map(Number), seen = new Set();
+    for (let dx = -1; dx <= 1; dx++) for (let dy = -1; dy <= 1; dy++) (cells.get(key(x + dx, y + dy)) || []).forEach(i => seen.add(i));
+    if (seen.size > bestN) { bestN = seen.size; best = [x, y]; }
+  });
+  const near = samples.filter(p => Math.abs(Math.floor(p.lng / CELL) - best[0]) <= 1 && Math.abs(Math.floor(p.lat / CELL) - best[1]) <= 1);
+  const q = (arr, f) => { const s = arr.slice().sort((a, b) => a - b); return s[Math.min(s.length - 1, Math.max(0, Math.round(f * (s.length - 1))))]; };
+  let minLng = q(near.map(p => p.lng), 0.05), maxLng = q(near.map(p => p.lng), 0.95);
+  let minLat = q(near.map(p => p.lat), 0.05), maxLat = q(near.map(p => p.lat), 0.95);
+  // widen to the banner's aspect (in screen terms, so scale lng by cos(lat))
+  const midLat = (minLat + maxLat) / 2, cos = Math.max(0.2, Math.cos(midLat * Math.PI / 180));
+  let spanX = Math.max(maxLng - minLng, 0.04) * cos, spanY = Math.max(maxLat - minLat, 0.02);
+  spanX *= 1.15; spanY *= 1.3;                                   // breathing room
+  if (spanX / spanY < w / h) spanX = spanY * w / h; else spanY = spanX * h / w;
+  const cx = (minLng + maxLng) / 2, cy = midLat;
+  const bbox = [cx - spanX / cos / 2, cy - spanY / 2, cx + spanX / cos / 2, cy + spanY / 2].map(v => +v.toFixed(5));
+  // Tracks with the most points inside the frame go first; the rest only as
+  // the static-image URL budget allows.
+  const inside = new Map();
+  samples.forEach(p => { if (p.lng >= bbox[0] && p.lng <= bbox[2] && p.lat >= bbox[1] && p.lat <= bbox[3]) inside.set(p.i, (inside.get(p.i) || 0) + 1); });
+  const order = [...inside.keys()].sort((a, b) => inside.get(b) - inside.get(a));
+  const overlays = []; let budget = 7200;
+  order.forEach(i => {
+    const seg = pathOv(tracks[i].poly, tracks[i].color, 2, 0.9);
+    if (seg.length + 1 <= budget) { overlays.push(seg); budget -= seg.length + 1; }
+  });
+  if (!overlays.length) return '';
+  const url = `https://api.mapbox.com/styles/v1/mapbox/outdoors-v12/static/${overlays.join(',')}/[${bbox.join(',')}]/${w}x${h}@2x`
+    + `?access_token=${encodeURIComponent(mapboxgl.accessToken)}&logo=false&attribution=false`;
+  return `<img class="static-map" loading="lazy" decoding="async" alt="" src="${url}" onerror="this.remove()">`;
 }
 
 // ════════════════════════════════════════
@@ -9072,7 +9450,7 @@ function closePublicProfile() {
 }
 function sharePublicProfile() {
   if (!ppViewingUserId) return;
-  shareLink(profileLink(ppViewingUserId), (_ppProfile?.name || 'A map') + ' on Relic', 'Check out ' + (_ppProfile?.name || 'this') + '\'s map on Relic');
+  shareLink(profileLink(ppViewingUserId), (_ppProfile?.name || 'A map') + ' on Relic', 'Check out ' + (_ppProfile?.name || 'this') + '\'s map on Relic', 'profile');
 }
 function openProfileMoreMenu(e) {
   e.stopPropagation();
@@ -9090,7 +9468,7 @@ function openProfileMoreMenu(e) {
   openMenu(anchor, items);
 }
 async function setBlocked(uid, first, on) {
-  if (on && !(await uiConfirm({ title: `Block ${first}?`, body: "They won't be able to follow you, give kudos or comment on your activities, and you won't see their posts. They aren't told that you blocked them.", ok: 'Block', danger: true }))) return;
+  if (on && !(await uiConfirm({ title: `Block ${first}?`, body: "They won't be able to follow you, like or comment on anything you share, and you won't see their posts. They aren't told that you blocked them.", ok: 'Block', danger: true }))) return;
   try {
     await Social.block(uid, on);
     if (on) { myBlockedIds.add(uid); myFollowingIds.delete(uid); myFollowerIds.delete(uid); } else myBlockedIds.delete(uid);
@@ -9129,16 +9507,46 @@ async function reportUser(uid, name) {
 }
 
 // ════════════════════════════════════════
-// NOTIFICATIONS — derived from follows / kudos / comments (see Social.notifications)
+// NOTIFICATIONS — derived from follows / likes / comments (see Social.notifications)
 // ════════════════════════════════════════
 let _notifItems = [], _notifTimer = null;
+// "Seen up to" lives on the profile (profiles.notif_seen_at) so it's the same
+// on every device — it used to be localStorage only, so reading notifications
+// on a phone left the desktop saying "8 new" for ever. localStorage is kept as
+// a per-device fallback (and for before the column exists); the later of the
+// two wins. The value is the newest notification's own timestamp, not the
+// device clock, so a clock running behind can't make old items look new.
 function _notifSeenKey() { return 'relic_notif_seen_' + (currentUser?.id || ''); }
-function notifSeenAt() { try { return localStorage.getItem(_notifSeenKey()) || ''; } catch (e) { return ''; } }
+let _notifSeenServer = '', _notifSeenFetched = false;
+function _laterIso(a, b) { return (Date.parse(a) || 0) >= (Date.parse(b) || 0) ? (a || '') : (b || ''); }
+function notifSeenAt() {
+  let local = ''; try { local = localStorage.getItem(_notifSeenKey()) || ''; } catch (e) {}
+  return _laterIso(local, _notifSeenServer);
+}
+async function fetchNotifSeen() {
+  if (_notifSeenFetched || DEMO || !currentUser) return;
+  _notifSeenFetched = true;
+  try {
+    const { data, error } = await sb.from('profiles').select('notif_seen_at').eq('id', currentUser.id).limit(1);
+    if (!error && data && data[0]) _notifSeenServer = data[0].notif_seen_at || '';
+  } catch (e) {}
+}
+function markNotificationsSeen() {
+  const newest = _notifItems.reduce((m, n) => _laterIso(m, n.at), '');
+  const seen = _laterIso(notifSeenAt(), newest);
+  if (!seen) return;
+  try { localStorage.setItem(_notifSeenKey(), seen); } catch (e) {}
+  if (DEMO || !currentUser || seen === _notifSeenServer) return;
+  _notifSeenServer = seen;
+  // Column may not exist yet on an older database — the local copy still works.
+  sb.from('profiles').update({ notif_seen_at: seen }).eq('id', currentUser.id).then(() => {}, () => {});
+}
 // Compare as dates: Supabase returns "+00:00" offsets, we store "Z" — string
 // comparison between the two isn't reliable.
 function isUnread(n, seen) { return Date.parse(n.at) > (Date.parse(seen) || 0); }
 async function refreshNotifications() {
   if (!currentUser) return;
+  await fetchNotifSeen();
   try { _notifItems = (await Social.notifications()).filter(n => !myBlockedIds.has(n.actor)); } catch (e) { console.warn('Notifications failed', e); return; }
   const seen = notifSeenAt();
   const unread = _notifItems.filter(n => isUnread(n, seen)).length;
@@ -9159,7 +9567,7 @@ async function openNotifications() {
   if (!_notifItems.length) body.innerHTML = '<div class="people-empty">Loading…</div>';
   await refreshNotifications();
   await renderNotifications(seen);
-  try { localStorage.setItem(_notifSeenKey(), new Date().toISOString()); } catch (e) {}
+  markNotificationsSeen();
   const dot = document.getElementById('notif-dot'); if (dot) dot.hidden = true;
 }
 function closeNotifications() {
@@ -9169,22 +9577,24 @@ function closeNotifications() {
 async function renderNotifications(seen) {
   const body = document.getElementById('notif-body');
   if (!_notifItems.length) {
-    body.innerHTML = emptyBlock('bell', 'No notifications yet', 'When people follow you, give kudos or comment on your activities, you\'ll see it here.',
+    body.innerHTML = emptyBlock('bell', 'No notifications yet', 'When people follow you, or like or comment on what you share, you\'ll see it here.',
       `<button class="btn-primary" onclick="closeNotifications();shareMyProfile()"><svg class="ic"><use href="#i-link"/></svg>Invite friends</button>`).replace('card empty-block', 'empty-block');
     return;
   }
   let profs = [];
   try { profs = await Social.profiles(_notifItems.map(n => n.actor)); } catch (e) {}
   const byId = Object.fromEntries(profs.map(p => [p.id, p]));
-  const icon = { follow: 'user-plus', kudos: 'heart', comment: 'message' };
+  const icon = { follow: 'user-plus', like: 'heart', comment: 'message' };
   const row = n => {
     const p = byId[n.actor] || { name: 'Someone' };
-    const act = n.activityId && db[n.activityId];
-    const actName = `<b>${escapeHtml(act?.name || 'your activity')}</b>`;
+    const post = n.storyId ? db[n.storyId] : n.activityId && db[n.activityId];
+    const actName = n.storyId ? `your relic <b>${escapeHtml(post?.title || 'Untitled')}</b>` : `<b>${escapeHtml(post?.name || 'your activity')}</b>`;
     const text = n.kind === 'follow' ? `<b>${escapeHtml(p.name)}</b> started following you`
-      : n.kind === 'kudos' ? `<b>${escapeHtml(p.name)}</b> gave kudos to ${actName}`
+      : n.kind === 'like' ? `<b>${escapeHtml(p.name)}</b> liked ${actName}`
       : `<b>${escapeHtml(p.name)}</b> commented on ${actName}: <q>${escapeHtml((n.body || '').slice(0, 120))}</q>`;
-    const click = n.kind === 'follow' ? `closeNotifications();openPublicProfile(${jsAttr(n.actor)})` : `closeNotifications();goToActivity(${jsAttr(n.activityId)})`;
+    const click = n.kind === 'follow' ? `closeNotifications();openPublicProfile(${jsAttr(n.actor)})`
+      : n.storyId ? `closeNotifications();openPublicProfile(${jsAttr(currentUser.id)},null,${jsAttr(n.storyId)})`
+      : `closeNotifications();goToActivity(${jsAttr(n.activityId)})`;
     return `<div class="notif${isUnread(n, seen) ? ' unread' : ''}" onclick="${click}">
       ${avatarHtml(p.avatarUrl, p.name, 'av-44', n.actor)}<span class="notif-badge ${n.kind}"><svg class="ic"><use href="#i-${icon[n.kind]}"/></svg></span>
       <div class="notif-text">${text}<div class="notif-time">${escapeHtml(relTime(n.at))}</div></div>
@@ -9219,9 +9629,93 @@ function readPendingLink() {
 function handlePendingDeepLink() {
   const link = readPendingLink(); if (!link) return;
   try { localStorage.removeItem(PENDING_LINK_KEY); } catch (e) {}
+  track('link_opened', { kind: link.s ? 'relic' : link.a ? 'activity' : 'profile', own: link.u === currentUser?.id });
   if (link.u === currentUser?.id) { switchView('profile'); return; }
   openPublicProfile(link.u, link.a, link.s);
 }
+// ── Signed-out relic page ──
+// A shared relic link (?u=&s=) opened by someone without an account shows the
+// relic itself — the thing they were sent — with a sign-up CTA underneath,
+// instead of a login wall. Data comes from the public-relic edge function,
+// which answers only for that exact (owner, relic) pair. The pending link
+// stays stored, so after signing up they land on the same relic in the app.
+async function maybeShowPublicRelic() {
+  const link = readPendingLink();
+  if (!link || !link.s) return false;
+  let data;
+  try {
+    const r = await fetch(`${SUPABASE_URL}/functions/v1/public-relic?u=${encodeURIComponent(link.u)}&s=${encodeURIComponent(link.s)}`,
+      { headers: { apikey: SUPABASE_KEY } });
+    if (!r.ok) return false;          // unshared or deleted → the normal invite/login screen
+    data = await r.json();
+  } catch (e) { return false; }
+  if (!data || !data.relic) return false;
+  renderPublicRelicPage(data);
+  document.getElementById('loading').style.display = 'none';
+  track('public_relic_viewed', { photos: (data.photos || []).length, likes: data.likes || 0 });
+  return true;
+}
+function renderPublicRelicPage({ relic: r, author, photos, likes, comments }) {
+  const el = document.getElementById('public-relic');
+  const fmt = (d, y) => new Date(d).toLocaleDateString('en-GB', y ? { day: 'numeric', month: 'short', year: 'numeric' } : { day: 'numeric', month: 'short' });
+  const range = r.date_start && r.date_end ? (r.date_start === r.date_end ? fmt(r.date_end, true) : fmt(r.date_start) + ' – ' + fmt(r.date_end, true)) : '';
+  const first = (author.name || 'Someone').split(' ')[0];
+  const types = Object.entries(r.type_counts || {});
+  const overlays = [];
+  let budget = 7200;
+  (r.polylines || []).forEach((p, i) => {
+    // Fixed, thin stroke: this is the owner's relic as anyone sees it, not
+    // shaped by the viewer's (or owner's) track-thickness preference.
+    const seg = pathOv(p, (r.colors || [])[i] || '#C1502E', 2, 0.9);
+    if (seg.length + 1 <= budget) { overlays.push(seg); budget -= seg.length + 1; }
+  });
+  const stat = (v, l) => `<div class="fc-stat"><div class="fc-stat-val">${v}</div><div class="fc-stat-label">${l}</div></div>`;
+  el.innerHTML = `
+    <header class="pr-top">
+      <div class="pr-brand"><img src="icon.svg" alt="">Relic</div>
+      <button class="btn-ghost btn-sm" onclick="publicRelicCta('signin')">Sign in</button>
+    </header>
+    <main class="pr-wrap">
+      <article class="pr-card">
+        <div class="pr-author">${avatarHtml(author.avatarUrl, author.name, 'av-44', r.user_id)}
+          <div><b>${escapeHtml(author.name || 'Someone')}</b><span>shared a relic</span></div></div>
+        <div class="pr-glyph">${publicGlyphSvg(r)}</div>
+        <div class="pr-title">${escapeHtml(r.title || 'Untitled relic')}</div>
+        ${range ? `<div class="pr-dates">${escapeHtml(range)}</div>` : ''}
+        ${r.narrative ? `<div class="pr-note">${escapeHtml(r.narrative)}</div>` : ''}
+        ${types.length ? `<div class="fc-story-types" style="justify-content:center">${types.map(([k, n]) => `<span class="fc-story-type-pill" style="background:${escapeHtml(TYPE_CONFIG[k]?.color || '#92400e')}">${escapeHtml(TYPE_CONFIG[k]?.label || k)} · ${Number(n) || 0}</span>`).join('')}</div>` : ''}
+        <div class="fc-stats">
+          ${stat(r.distance > 0 ? fmtKm(r.distance) : '—', 'Distance')}
+          ${stat(r.duration > 0 ? formatDur(r.duration) : '—', 'Time')}
+          ${stat(Number(r.moment_count) || 0, 'Activities')}
+        </div>
+        ${overlays.length ? `<div class="pr-map">${mapboxStaticImg(overlays, 600, 340)}</div>` : ''}
+        ${(photos || []).length ? `<div class="fc-photos" style="margin-top:14px">${photos.slice(0, 9).map(u =>
+          `<button class="fc-photo" onclick="openLightboxUrl(${jsAttr(u)})"><img src="${escapeHtml(u)}" alt="" loading="lazy"></button>`).join('')}</div>` : ''}
+        <div class="pr-reactions">
+          <span><svg class="ic"><use href="#i-heart"/></svg>${Number(likes) || 0} ${likes === 1 ? 'like' : 'likes'}</span>
+          <span><svg class="ic"><use href="#i-message"/></svg>${Number(comments) || 0} ${comments === 1 ? 'comment' : 'comments'}</span>
+        </div>
+      </article>
+      <section class="pr-cta">
+        <h2>Make your own map on Relic</h2>
+        <p>Bring in Strava or GPX files, pin the places that matter, and turn your trips into relics like ${escapeHtml(first)}'s.</p>
+        <button class="btn-primary" onclick="publicRelicCta('signup')">Make your own map on Relic</button>
+        <button class="pr-signin" onclick="publicRelicCta('signin')">I already have an account</button>
+      </section>
+    </main>`;
+  el.hidden = false;
+  document.title = `${r.title || 'A relic'} — ${author.name || 'Someone'} on Relic`;
+}
+// Both buttons go to the normal login card; the stored link then opens this
+// relic inside the app once they're in.
+function publicRelicCta(mode) {
+  track('public_relic_cta', { action: mode });
+  document.getElementById('public-relic').hidden = true;
+  showLogin();
+  setLoginMode(mode === 'signup' ? 'signup' : 'signin');
+}
+
 // Signed-out visitor arriving from an invite link: say whose map it is.
 async function showInviteBanner() {
   const link = readPendingLink(), el = document.getElementById('login-invite');
@@ -9233,6 +9727,242 @@ async function showInviteBanner() {
     el.hidden = false;
     if (!localStorage.getItem(LAST_EMAIL_KEY)) setLoginMode('signup');
   } catch (e) {}
+}
+
+// ════════════════════════════════════════
+// PLACES — countries and cities you've been, worked out on the device
+// ════════════════════════════════════════
+// data/countries.json (Natural Earth 1:50m outlines, [cc, name, bbox, rings],
+// coordinates ×100) and data/cities.json (GeoNames towns ≥5,000 people,
+// columnar) are fetched once, only when places are first needed. No
+// geocoding service: free, instant, and nothing to store under anyone's
+// terms. Each activity contributes its start, end and (not for flights —
+// nobody "visits" what they fly over) a few points along the way; pins
+// contribute their spot. A point's country is the outline it falls in
+// (nearest town's country if it's just offshore); its city is the nearest
+// town ≥1,000 within PLACE_CITY_KM in that same country (≥5,000 missed
+// whole regions — Lofoten's biggest town, Svolvær, has ~4,200 people).
+const PLACE_CITY_KM = 20;
+let _geoData = null, _geoLoading = null, _placeCache = {}, _cellCache = new Map(), _places = null;
+function loadGeoData() {
+  if (_geoData) return Promise.resolve(_geoData);
+  if (_geoLoading) return _geoLoading;
+  _geoLoading = Promise.all([fetch('data/countries.json').then(r => r.json()), fetch('data/cities.json').then(r => r.json())])
+    .then(([countries, c]) => {
+      const names = c.n.split('|'), grid = new Map();
+      for (let i = 0; i < names.length; i++) {
+        const k = Math.floor(c.lat[i] / 100) + ':' + Math.floor(c.lng[i] / 100);
+        (grid.get(k) || grid.set(k, []).get(k)).push(i);
+      }
+      _geoData = { countries, names, lat: c.lat, lng: c.lng, cc: c.cc, grid };
+      return _geoData;
+    });
+  _geoLoading.catch(() => { _geoLoading = null; });
+  return _geoLoading;
+}
+function _inRing(x, y, r) {
+  let inside = false;
+  for (let i = 0, j = r.length - 2; i < r.length; j = i, i += 2) {
+    const xi = r[i], yi = r[i + 1], xj = r[j], yj = r[j + 1];
+    // An edge jumping more than 180° of longitude is the antimeridian wrap
+    // (Russia, Fiji…), not a real border — counting it makes every point at
+    // that latitude "inside Russia" (Lofoten was, until this).
+    if (Math.abs(xi - xj) > 18000) continue;
+    if (((yi > y) !== (yj > y)) && (x < (xj - xi) * (y - yi) / (yj - yi) + xi)) inside = !inside;
+  }
+  return inside;
+}
+// Outlines that cross the antimeridian (Russia, Fiji…) are stored unwrapped:
+// their far-east points shifted to 180°–190° so each ring is one continuous
+// shape. So a point west of 0° is also tried at +360°.
+function geoCountryAt(lat, lng) {
+  const y = lat * 100, xs = lng < 0 ? [lng * 100, lng * 100 + 36000] : [lng * 100];
+  for (const c of _geoData.countries) {
+    const b = c[2];
+    if (y < b[1] || y > b[3]) continue;
+    for (const x of xs) {
+      if (x < b[0] || x > b[2]) continue;
+      for (const r of c[3]) if (_inRing(x, y, r)) return c[0];
+    }
+  }
+  return null;
+}
+function geoNearestCity(lat, lng, maxKm, cc) {
+  const g = _geoData, gy = Math.floor(lat), gx = Math.floor(lng);
+  let best = -1, bestD = maxKm;
+  for (let dy = -1; dy <= 1; dy++) for (let dx = -1; dx <= 1; dx++) {
+    (g.grid.get((gy + dy) + ':' + (gx + dx)) || []).forEach(i => {
+      if (cc && g.cc.substr(i * 2, 2) !== cc) return;
+      const d = haversine(lat, lng, g.lat[i] / 100, g.lng[i] / 100) / 1000;
+      if (d < bestD) { bestD = d; best = i; }
+    });
+  }
+  return best < 0 ? null : { name: g.names[best], cc: g.cc.substr(best * 2, 2) };
+}
+// { cc, city } for one point; cached per ~1 km cell.
+function geoPlaceAt(lat, lng) {
+  const k = Math.round(lat * 100) + ':' + Math.round(lng * 100);
+  if (_cellCache.has(k)) return _cellCache.get(k);
+  let cc = geoCountryAt(lat, lng);
+  if (!cc) { const near = geoNearestCity(lat, lng, 40, null); cc = near ? near.cc : null; }
+  const city = cc ? geoNearestCity(lat, lng, PLACE_CITY_KM, cc) : null;
+  const v = cc ? { cc, city: city ? city.name : null } : null;
+  _cellCache.set(k, v);
+  return v;
+}
+function placeAnchors(m) {
+  const pts = [];
+  if (m.startLat != null && m.startLng != null) pts.push([m.startLat, m.startLng]);
+  if (m.endLat != null && m.endLng != null) pts.push([m.endLat, m.endLng]);
+  const c = m.isPin ? null : getCoords(m);
+  if (c && c.length) {
+    const flight = getGroup(m.type) === 'Flight';
+    const idx = flight ? [0, c.length - 1] : [0, 0.2, 0.4, 0.6, 0.8, 1].map(f => Math.round(f * (c.length - 1)));
+    [...new Set(idx)].forEach(i => pts.push([c[i][1], c[i][0]]));
+  }
+  return pts;
+}
+// [{cc, city}] for one activity or pin, memoised for the session.
+function placesOfMoment(m) {
+  if (_placeCache[m.id]) return _placeCache[m.id];
+  const seen = new Set(), out = [];
+  placeAnchors(m).forEach(([lat, lng]) => {
+    if (!isFinite(lat) || !isFinite(lng)) return;
+    const p = geoPlaceAt(lat, lng); if (!p) return;
+    const k = p.cc + '|' + (p.city || '');
+    if (!seen.has(k)) { seen.add(k); out.push(p); }
+  });
+  return (_placeCache[m.id] = out);
+}
+const _countryNames = () => Object.fromEntries((_geoData?.countries || []).map(c => [c[0], c[1]]));
+function flagEmoji(cc) { return /^[A-Z]{2}$/.test(cc || '') ? String.fromCodePoint(...[...cc].map(ch => 127397 + ch.charCodeAt(0))) : '🏳️'; }
+// Aggregate everything: country → {name, first, firstId, ids, cities: name → {first, firstId, ids}}.
+// "First" skips placeholder dates (see relicSuggestPlaceholderTimes) so a
+// year-only import can't claim to be your first visit on 1 Jan.
+async function computePlaces() {
+  await loadGeoData();
+  const items = getMoments().concat(getPins()).filter(m => m && !isStory(m));
+  const placeholders = relicSuggestPlaceholderTimes(items.filter(m => m.date && !m._dateEdited));
+  const names = _countryNames(), countries = new Map();
+  let cityCount = 0;
+  items.forEach(m => {
+    const realDate = m.date && !relicSuggestLooksDefaulted(m, placeholders) ? m.date : null;
+    placesOfMoment(m).forEach(({ cc, city }) => {
+      let c = countries.get(cc);
+      if (!c) countries.set(cc, c = { cc, name: names[cc] || cc, first: null, firstId: null, ids: new Set(), cities: new Map(), relics: new Set(), pins: new Set() });
+      c.ids.add(m.id);
+      if (m.isPin) c.pins.add(m.id);
+      if (realDate && (!c.first || realDate < c.first)) { c.first = realDate; c.firstId = m.id; }
+      if (!city) return;
+      let ct = c.cities.get(city);
+      if (!ct) { c.cities.set(city, ct = { name: city, first: null, firstId: null, ids: new Set() }); cityCount++; }
+      ct.ids.add(m.id);
+      if (realDate && (!ct.first || realDate < ct.first)) { ct.first = realDate; ct.firstId = m.id; }
+    });
+  });
+  // Your own names for places: the relics you made there and the pins you
+  // dropped. "Lofoten 2024" is how you remember Lofoten, whatever the town data says.
+  getStories().forEach(st => (st.momentIds || []).forEach(id => {
+    const m = db[id]; if (!m) return;
+    placesOfMoment(m).forEach(p => countries.get(p.cc)?.relics.add(st.id));
+  }));
+  _places = { countries, cityCount };
+  savePlacesSummary(countries.size, cityCount);
+  return _places;
+}
+// Counts only, for instant profile stats and for other people's view of your
+// profile (profiles.places_summary) — never which places.
+function placesSummaryCached() {
+  try { const v = JSON.parse(_lsGet('relic_places_summary') || 'null'); return v && Number.isFinite(v.countries) ? v : null; } catch (e) { return null; }
+}
+function savePlacesSummary(countries, cities) {
+  const prev = placesSummaryCached();
+  if (prev && prev.countries === countries && prev.cities === cities && prev.synced) return;
+  const v = { countries, cities };
+  _lsSet('relic_places_summary', JSON.stringify(v));
+  if (DEMO || !currentUser) return;
+  sb.from('profiles').update({ places_summary: v }).eq('id', currentUser.id)
+    .then(({ error }) => { if (!error) _lsSet('relic_places_summary', JSON.stringify({ ...v, synced: true })); }, () => {});
+}
+// A suggestion/relic title from where its activities were: the most common
+// city, else the country (or "Norway & Sweden"). Only once places have been
+// worked out this session — never blocks.
+function placeLabelFor(moments) {
+  if (!_geoData) return null;
+  const cityN = {}, ccN = {};
+  moments.forEach(m => placesOfMoment(m).forEach(p => {
+    ccN[p.cc] = (ccN[p.cc] || 0) + 1;
+    if (p.city) cityN[p.city] = (cityN[p.city] || 0) + 1;
+  }));
+  const top = o => Object.entries(o).sort((a, b) => b[1] - a[1]);
+  const names = _countryNames(), ccs = top(ccN);
+  if (ccs.length >= 2) return ccs.slice(0, 2).map(([cc]) => names[cc] || cc).join(' & ');
+  const city = top(cityN)[0];
+  return city ? city[0] : (ccs[0] ? names[ccs[0][0]] || ccs[0][0] : null);
+}
+function fmtFirst(d) { return d ? new Date(d).toLocaleDateString('en-GB', { month: 'short', year: 'numeric' }) : 'date unknown'; }
+let _placesSort = 'first';
+function setPlacesSort(s) {
+  _placesSort = s;
+  document.querySelectorAll('#places-sort button').forEach(b => b.classList.toggle('active', b.dataset.s === s));
+  renderPlacesView();
+}
+async function renderPlacesView() {
+  const list = document.getElementById('places-list'), sub = document.getElementById('places-sub');
+  if (!_places) list.innerHTML = '<div class="skel skel-card"></div>';
+  let pl;
+  try { pl = await computePlaces(); }
+  catch (e) { list.innerHTML = emptyBlock('map', 'Couldn\'t load place data', 'Check your connection and try again.', ''); return; }
+  if (!pl.countries.size) {
+    sub.textContent = '';
+    list.innerHTML = emptyBlock('map', 'No places yet', 'Import activities or drop a few pins, and every country and city you\'ve been will show up here.',
+      `<button class="btn-primary" onclick="openAddModal()"><svg class="ic"><use href="#i-plus"/></svg>Add to your map</button>`);
+    return;
+  }
+  const cs = [...pl.countries.values()];
+  const byFirst = (a, b) => (a.first || '9999') < (b.first || '9999') ? -1 : 1;
+  cs.sort(_placesSort === 'az' ? (a, b) => a.name.localeCompare(b.name) : _placesSort === 'most' ? (a, b) => b.ids.size - a.ids.size : byFirst);
+  const firstAbroad = cs.slice().sort(byFirst)[0];
+  sub.textContent = `${pl.countries.size} ${pl.countries.size === 1 ? 'country' : 'countries'} · ${pl.cityCount} ${pl.cityCount === 1 ? 'town' : 'towns & cities'}` +
+    (firstAbroad?.first ? ` · since ${new Date(firstAbroad.first).getUTCFullYear()}` : '');
+  list.innerHTML = cs.map(c => {
+    const cities = [...c.cities.values()].sort(_placesSort === 'az' ? (a, b) => a.name.localeCompare(b.name) : _placesSort === 'most' ? (a, b) => b.ids.size - a.ids.size : byFirst);
+    return `<details class="place-country">
+      <summary><span class="place-flag">${flagEmoji(c.cc)}</span><span class="place-main"><span class="place-name">${escapeHtml(c.name)}</span>
+        <span class="place-meta">First visit ${fmtFirst(c.first)} · ${c.relics.size ? `${c.relics.size} ${c.relics.size === 1 ? 'relic' : 'relics'} · ` : ''}${c.cities.size} ${c.cities.size === 1 ? 'town' : 'towns'} · ${c.ids.size} ${c.ids.size === 1 ? 'visit' : 'visits'}</span></span>
+        <button class="btn-ghost btn-sm" onclick="event.preventDefault();showPlaceOnMap(${jsAttr(c.cc)})">Map</button></summary>
+      ${c.relics.size || c.pins.size ? `<div class="place-own">${[...c.relics].map(id => db[id]).filter(Boolean).map(st =>
+          `<button class="chip place-chip" onclick="viewStoryOnMap(${jsAttr(st.id)})"><svg class="ic"><use href="#i-book"/></svg>${escapeHtml(st.title || 'Untitled relic')}</button>`).join('')}${[...c.pins].map(id => db[id]).filter(Boolean).map(pn =>
+          `<button class="chip place-chip" onclick="goToActivity(${jsAttr(pn.id)})">${escapeHtml(PIN_CATEGORIES[pn.pinCategory]?.icon || '📍')} ${escapeHtml(pn.name || 'Pin')}</button>`).join('')}</div>` : ''}
+      ${cities.length ? `<div class="place-cities">${cities.map(ct => `<button class="place-city" onclick="showPlaceOnMap(${jsAttr(c.cc)},${jsAttr(ct.name)})">${escapeHtml(ct.name)}<span>${fmtFirst(ct.first)} · ${ct.ids.size}</span></button>`).join('')}</div>` : ''}
+    </details>`;
+  }).join('');
+}
+// Fly the main map to everything in a country or city.
+function showPlaceOnMap(cc, city) {
+  const c = _places?.countries.get(cc); if (!c) return;
+  const ids = city ? c.cities.get(city)?.ids : c.ids; if (!ids) return;
+  const pts = [];
+  ids.forEach(id => { const m = db[id]; if (m) placeAnchors(m).forEach(p => { const pl = geoPlaceAt(p[0], p[1]); if (pl && pl.cc === cc && (!city || pl.city === city)) pts.push(p); }); });
+  if (!pts.length) return;
+  switchView('map');
+  const lats = pts.map(p => p[0]), lngs = pts.map(p => p[1]);
+  setTimeout(() => { try { map.fitBounds([[Math.min(...lngs), Math.min(...lats)], [Math.max(...lngs), Math.max(...lats)]], { padding: 80, maxZoom: 12, duration: 900 }); } catch (e) {} }, 80);
+}
+// "First time in 🇯🇵 Japan" / "New city: Kyoto" on the activity that was the
+// first visit. Needs the places pass; fills in when it lands.
+function renderFirstsBadges(mem) {
+  const el = document.getElementById('d-firsts'); if (!el) return;
+  el.hidden = true; el.innerHTML = '';
+  computePlaces().then(pl => {
+    if (selectedId !== mem.id || !pl) return;
+    const badges = [];
+    pl.countries.forEach(c => {
+      if (c.firstId === mem.id) badges.push(`<span class="first-badge">${flagEmoji(c.cc)} First time in ${escapeHtml(c.name)}</span>`);
+      c.cities.forEach(ct => { if (ct.firstId === mem.id && c.firstId !== mem.id) badges.push(`<span class="first-badge">New place: ${escapeHtml(ct.name)}</span>`); });
+    });
+    if (badges.length) { el.innerHTML = badges.slice(0, 3).join(''); el.hidden = false; }
+  }).catch(() => {});
 }
 
 // ════════════════════════════════════════
@@ -9336,6 +10066,9 @@ function relicSuggestionFromGroup(group, home) {
   });
   let place = null, placeN = 0;
   Object.entries(placeCounts).forEach(([p, n]) => { if (n > placeN) { place = p; placeN = n; } });
+  // Strava/GPX tracks carry no place names; the Places engine (once it has
+  // run this session) names them from where they actually are.
+  if (!place) place = placeLabelFor(group);
 
   const dateLabel = dateStart === dateEnd
     ? new Date(dateStart).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' })
@@ -9374,8 +10107,26 @@ function relicSuggestionFromGroup(group, home) {
 // undated activity in the account landing on one fabricated day — instead
 // of an actual trip, so they're kept out of suggestion candidates entirely
 // rather than risk a bogus mega-cluster.
-function relicSuggestLooksDefaulted(m) {
-  const d = new Date(m.date);
+//
+// Midnight isn't the only placeholder. relic-bulk-import.html stamps every
+// activity whose KML only gave a year as that year's 1 Jan 12:00:00 — a real
+// account had 71 activities on "1 Jan 2024 12:00" and was offered a 38-activity
+// relic of them (2026-09-25). So, generally: a timestamp shared to the second
+// by RELIC_SUGGEST_PLACEHOLDER_MIN or more activities is a placeholder, not a
+// date — two real activities essentially never start in the same second, let
+// alone three. `placeholders` is that set, built once per computeRelicSuggestions().
+const RELIC_SUGGEST_PLACEHOLDER_MIN = 3;
+function relicSuggestPlaceholderTimes(moments) {
+  const n = new Map();
+  moments.forEach(m => { const t = Date.parse(m.date); if (!isNaN(t)) n.set(t, (n.get(t) || 0) + 1); });
+  return new Set([...n].filter(([, c]) => c >= RELIC_SUGGEST_PLACEHOLDER_MIN).map(([t]) => t));
+}
+function relicSuggestLooksDefaulted(m, placeholders) {
+  if (m._dateEdited) return false;   // a person set this date — trust it
+  const d = new Date(m.date), t = d.getTime();
+  if (isNaN(t)) return true;
+  if (placeholders && placeholders.has(t)) return true;
+  if (d.getUTCMonth() === 0 && d.getUTCDate() === 1 && d.getUTCHours() === 12 && d.getUTCMinutes() === 0 && d.getUTCSeconds() === 0) return true;
   return d.getUTCHours() === 0 && d.getUTCMinutes() === 0 && d.getUTCSeconds() === 0;
 }
 
@@ -9383,7 +10134,9 @@ function computeRelicSuggestions() {
   const usedIds = new Set();
   getStories().forEach(s => (s.momentIds || []).forEach(id => usedIds.add(id)));
 
-  const all = getMoments().filter(m => m.date && !usedIds.has(m.id) && !relicSuggestLooksDefaulted(m));
+  const dated = getMoments().filter(m => m.date);
+  const placeholders = relicSuggestPlaceholderTimes(dated.filter(m => !m._dateEdited));
+  const all = dated.filter(m => !usedIds.has(m.id) && !relicSuggestLooksDefaulted(m, placeholders));
   const anchorsById = {};
   all.forEach(m => { anchorsById[m.id] = relicSuggestAnchors(m); });
   const withAnchors = all.filter(m => anchorsById[m.id].length);
@@ -9433,6 +10186,7 @@ function getDismissedRelicSuggestions() {
   try { return new Set(JSON.parse(localStorage.getItem(relicSuggestDismissKey()) || '[]')); } catch (e) { return new Set(); }
 }
 function dismissRelicSuggestion(id) {
+  track('relic_suggestion_dismissed');
   const set = getDismissedRelicSuggestions();
   set.add(id);
   try { localStorage.setItem(relicSuggestDismissKey(), JSON.stringify([...set])); } catch (e) {}
@@ -9475,7 +10229,8 @@ function relicSuggestionCardHtml(s) {
           <ul class="suggest-activity-list">${activityRows}</ul>
         </details>
         <div class="story-card-actions">
-          <button class="btn-primary btn-sm" onclick="openSuggestedRelicModal(${jsAttr(s.id)})">Create relic</button>
+          <button class="btn-primary btn-sm" onclick="saveSuggestedRelic(${jsAttr(s.id)}, this)">Save relic</button>
+          <button class="story-card-btn" onclick="openSuggestedRelicModal(${jsAttr(s.id)})">Edit first</button>
           <button class="story-card-btn" onclick="dismissRelicSuggestion(${jsAttr(s.id)})">Dismiss</button>
         </div>
       </div>
@@ -9517,10 +10272,50 @@ function renderRelicSuggestView() {
 // Opens the existing Relic editor pre-filled with the suggestion's Moments
 // and a guessed title, so the user reviews/tweaks before it's actually
 // saved rather than a suggestion silently becoming a Relic on one click.
+// One tap: save the suggestion as a private relic straight away, edit later.
+// Builds the same object saveStory() would for a new relic (keep the two in
+// step — see the saveStory comment about restating every field).
+async function saveSuggestedRelic(suggestionId, btn) {
+  const s = computeRelicSuggestions().find(x => x.id === suggestionId);
+  if (!s) { toast('That suggestion is out of date.', { error: true }); refreshRelicSuggestionViews(); return; }
+  if (btn) { btn.disabled = true; btn.textContent = 'Saving…'; }
+  const now = new Date().toISOString(), id = stableStoryId(s.title);
+  const story = {
+    id, type: 'story', title: s.title, subtitle: '', coverPhoto: null, isPublic: false,
+    glyphStyle: null, glyphColour: null, glyphInk: null,
+    momentIds: [...s.momentIds], narrative: '', mood: null, tags: [], published: false,
+    createdAt: now, lastModified: now,
+    _totalDistance: 0, _totalElevation: 0, _totalDuration: 0, _momentCount: 0, _typeBreakdown: {},
+  };
+  computeStoryStats(story);
+  db[id] = story;
+  if (!DEMO) {
+    const { error } = await sb.from('stories').upsert(storyToRow(story));
+    if (error) {
+      delete db[id];
+      if (btn) { btn.disabled = false; btn.textContent = 'Save relic'; }
+      toast('Couldn\'t save that relic — try again', { error: true });
+      return;
+    }
+    saveArchiveCache();
+  }
+  allStories = getStories();
+  track('relic_created', { source: 'suggestion', one_tap: true, activities: story.momentIds.length });
+  toast(`"${s.title}" saved as a private relic`, { icon: 'check', duration: 7000,
+    action: { label: 'Edit', fn: () => openStoryModal(id) } });
+  refreshRelicSuggestionViews();
+}
+// Whichever screens show suggestions or relics, re-render the visible one.
+function refreshRelicSuggestionViews() {
+  if (currentView === 'relic-suggest') renderRelicSuggestView();
+  else if (currentView === 'profile') buildProfile();
+  else if (currentView === 'feed') buildFeed();
+}
 function openSuggestedRelicModal(suggestionId) {
   const s = computeRelicSuggestions().find(x => x.id === suggestionId);
   if (!s) { toast('That suggestion is out of date.', { error: true }); renderRelicSuggestions(); return; }
   openStoryModal();
+  _storySource = 'suggestion';
   storySelectedIds = new Set(s.momentIds);
   document.getElementById('sm-title').value = s.title;
   renderStoryMomentList();
@@ -9822,7 +10617,8 @@ async function doImport() {
     if(result.ok) {
       progress.textContent = `Done! ${imported} imported.`;
       toast(`${imported} ${imported === 1 ? 'activity' : 'activities'} on your map`, { icon: 'check' });
-      if (imported >= 2) setTimeout(offerFirstRelic, 3200);
+      track('file_import_completed', { activities: imported });
+      if (imported >= 2) setTimeout(getStories().length ? nudgeRelicSuggestions : offerFirstRelic, 3200);
       if (importedEntries.some(e => e.type === 'Flight')) await syncAirportPins();
     } else {
       // roll back the local copies that didn't save
@@ -9883,8 +10679,12 @@ function clearStagedGlyphPref() {
   delete p[GLYPH_NEW];
   try { localStorage.setItem(GLYPH_KEY, JSON.stringify(p)); } catch (e) {}
 }
+// Where a new relic came from, for the relic_created event: set by
+// openSuggestedRelicModal after it opens the (reset) modal.
+let _storySource = 'manual';
 function openStoryModal(existingId) {
   clearStagedGlyphPref();
+  _storySource = 'manual';
   editingStoryId = existingId || null;
   storySelectedIds = new Set();
   storyTypeFilters = new Set(Object.keys(TYPE_CONFIG));
@@ -10035,6 +10835,7 @@ function removeStoryMoment(id) {
 
 function updateStoryPreview() {
   glyphRefresh(editingStoryId || GLYPH_NEW);
+  scheduleStoryMapPreview();
   // Selected chips
   const chipList = document.getElementById('sm-selected-list');
   chipList.innerHTML = '';
@@ -10059,6 +10860,31 @@ function updateStoryPreview() {
     '<div class="sm-stat"><div class="sm-stat-val">' + (dist > 0 ? fmtDist(dist) : '—') + '</div><div class="sm-stat-label">Distance</div></div>' +
     '<div class="sm-stat"><div class="sm-stat-val">' + (elev > 0 ? fmtElev(elev) : '—') + '</div><div class="sm-stat-label">Elevation</div></div>' +
     '<div class="sm-stat"><div class="sm-stat-val">' + (dur > 0 ? formatDur(dur) : '—') + '</div><div class="sm-stat-label">Time</div></div>';
+}
+
+// The relic builder's map: the selected tracks on a static map, redrawn a
+// beat after the selection stops changing (each redraw is a Mapbox Static
+// Images request, so ticking ten boxes shouldn't cost ten). Same thin fixed
+// stroke as every shared map; framed on the tracks with auto bounds.
+let _smMapTimer = null, _smMapKey = '';
+function scheduleStoryMapPreview() {
+  clearTimeout(_smMapTimer);
+  _smMapTimer = setTimeout(renderStoryMapPreview, 350);
+}
+function renderStoryMapPreview() {
+  const el = document.getElementById('sm-map-preview'); if (!el) return;
+  const mems = [...storySelectedIds].map(id => db[id]).filter(m => m && !isStory(m) && !m.isPin);
+  const key = mems.map(m => m.id).sort().join(',');
+  if (key === _smMapKey && el.childElementCount) return;
+  _smMapKey = key;
+  const overlays = []; let budget = 7200;
+  mems.sort((a, b) => (a.date || '') > (b.date || '') ? 1 : -1).forEach(m => {
+    const p = encodedPolyOf(m); if (!p) return;
+    const seg = pathOv(p, m.customColor || getColor(m.type), 2, 0.9);
+    if (seg.length + 1 <= budget) { overlays.push(seg); budget -= seg.length + 1; }
+  });
+  const img = overlays.length ? mapboxStaticImg(overlays, 640, 360) : '';
+  el.innerHTML = img || `<div class="sm-map-empty">${mems.length ? 'These activities have no GPS tracks to draw.' : 'Pick activities on the left to see them on the map.'}</div>`;
 }
 
 async function saveStory() {
@@ -10119,6 +10945,7 @@ async function saveStory() {
     return;
   }
   document.getElementById('sm-status').textContent = 'Relic saved.';
+  if (!prev) track('relic_created', { source: _storySource, activities: story.momentIds.length });
 
   // Refresh app state
   allStories = getStories();
@@ -10379,6 +11206,7 @@ function goToActivity(id) {
 
 let currentView = 'map';
 function switchView(view) {
+  if (view !== currentView) track('view_opened', { view });
   if (view !== 'map') exitProfileView();
   currentView = view;
   closeAccountMenu();
@@ -10394,6 +11222,7 @@ function switchView(view) {
   if(view==='people') buildPeople();
   if(view==='settings') buildSettings();
   if(view==='relic-suggest') renderRelicSuggestView();
+  if(view==='places') renderPlacesView();
   if(view==='map') setTimeout(()=>{if(map)map.resize();},50);
 }
 
@@ -10459,7 +11288,7 @@ async function sendFeedback() {
   }
 }
 
-async function signOut() { try { posthog.reset(); } catch(e){} try { await sb.auth.signOut(); } catch(e){} location.reload(); }
+async function signOut() { flushAnalyticsQueue(false); try { posthog.reset(); } catch(e){} try { await sb.auth.signOut(); } catch(e){} location.reload(); }
 
 // ── GDPR: export my data ──
 async function exportMyData() {
@@ -10613,7 +11442,7 @@ _r('recoverAndReload',recoverAndReload);
 _r('toast',toast);_r('uiConfirm',uiConfirm);
 _r('toggleAccountMenu',toggleAccountMenu);_r('closeAccountMenu',closeAccountMenu);
 _r('setFeedTab',setFeedTab);_r('buildFeed',buildFeed);_r('buildFollowingFeed',buildFollowingFeed);
-_r('toggleKudos',toggleKudos);_r('toggleComments',toggleComments);_r('postComment',postComment);_r('deleteComment',deleteComment);
+_r('toggleLike',toggleLike);_r('setPlacesSort',setPlacesSort);_r('showPlaceOnMap',showPlaceOnMap);_r('openRelicView',openRelicView);_r('closeRelicView',closeRelicView);_r('saveSuggestedRelic',saveSuggestedRelic);_r('showLikers',showLikers);_r('commentMenu',commentMenu);_r('publicRelicCta',publicRelicCta);_r('toggleComments',toggleComments);_r('postComment',postComment);_r('deleteComment',deleteComment);
 _r('shareMyProfile',shareMyProfile);_r('shareActivity',shareActivity);_r('sharePublicProfile',sharePublicProfile);
 _r('openProfileMoreMenu',openProfileMoreMenu);_r('openConnections',openConnections);_r('setPeopleTab',setPeopleTab);
 _r('bulkSetVisibility',bulkSetVisibility);_r('setStoryVisibility',setStoryVisibility);_r('dismissGettingStarted',dismissGettingStarted);_r('setBlocked',setBlocked);_r('removeFollower',removeFollower);_r('renderFeedTop',renderFeedTop);_r('_lsSet',_lsSet);_r('shareStory',shareStory);_r('openNotifications',openNotifications);_r('closeNotifications',closeNotifications);
@@ -10790,6 +11619,8 @@ document.getElementById('onboarding-form').addEventListener('submit', async (e) 
     }
     const { error } = await sb.from('profiles').upsert({ id: currentUser.id, name, bio, avatar_path: avatarPath });
     if (error) throw error;
+    const via = readPendingLink();
+    track('onboarding_completed', { via_link: via ? (via.s ? 'relic' : via.a ? 'activity' : 'profile') : null, photo: !!avatarPath, bio: !!bio });
     document.getElementById('login').classList.remove('show');
     document.getElementById('login').style.display = 'none';
     document.getElementById('loading').style.display = 'flex';
@@ -10813,6 +11644,8 @@ function showAnalyticsConsent() {
 }
 function setAnalyticsConsent(accept) {
   try { accept ? posthog.opt_in_capturing() : posthog.opt_out_capturing(); } catch (e) {}
+  if (accept && currentUser) { try { posthog.identify(currentUser.id, { email: currentUser.email }); } catch (e) {} }
+  flushAnalyticsQueue(accept);
   const el = document.getElementById('analytics-consent');
   if (el) el.hidden = true;
   const stateEl = document.getElementById('analytics-state');
@@ -10825,7 +11658,7 @@ async function bootRelic() {
   const { data: { session } } = await sb.auth.getSession();
   if (_recovering) { showPasswordRecovery(); return; }
   if (session) { currentUser = session.user; startApp(); }
-  else showLogin();
+  else if (!(await maybeShowPublicRelic())) showLogin();
 }
 
 sb.auth.onAuthStateChange((event, session) => {
