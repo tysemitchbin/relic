@@ -1,0 +1,30 @@
+name: Keep Supabase awake
+
+# Supabase pauses free-tier projects after about a week of low activity, which
+# takes login and all data down. This runs one small read a day. A failed run
+# means the database is unreachable (GitHub emails you): restore it from the
+# Supabase dashboard. GitHub disables schedules in public repos after 60 days
+# without repo activity; re-enable from the Actions tab.
+on:
+  schedule:
+    - cron: '23 4 * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  ping:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - name: Query the database
+        run: |
+          # URL and public (RLS-protected) key come from the app itself, so they can't drift.
+          url=$(sed -n "s/^const SUPABASE_URL = '\([^']*\)'.*/\1/p" index.html)
+          key=$(sed -n "s/^const SUPABASE_KEY = '\([^']*\)'.*/\1/p" index.html)
+          test -n "$url" && test -n "$key"
+          curl --fail --silent --show-error --max-time 30 --retry 4 --retry-delay 15 --retry-all-errors \
+            --output /dev/null --write-out 'Database answered: %{http_code}\n' \
+            -H "apikey: $key" "$url/rest/v1/activity_public?select=activity_id&limit=1"
